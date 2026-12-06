@@ -1,6 +1,6 @@
 ---
 name: explore-subagents
-description: Use explicit, bounded subagents to answer independent codebase questions and summarize their evidence.
+description: Fan out read-only subagents and merge their file-and-line evidence. Use when a codebase question splits into independent parts that each need their own search.
 ---
 
 # Explore With Subagents
