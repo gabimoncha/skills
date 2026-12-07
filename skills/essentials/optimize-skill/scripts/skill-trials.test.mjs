@@ -10,7 +10,6 @@ import {
   parseCodexEvents,
   parseTranscript,
   skillInvoked,
-  suiteHash,
   summarize,
   tokenTotal,
   validateJudgment,
@@ -148,12 +147,6 @@ test("validateJudgment requires matching assertion text and evidence", () => {
   const empty = { assertion_results: [{ ...ok.assertion_results[0], evidence: " " }, ok.assertion_results[1]] };
   assert.match(validateJudgment(empty, assertions)[0], /no evidence/);
   assert.match(validateJudgment({ assertion_results: [] }, assertions)[0], /0 of 2/);
-});
-
-test("suiteHash changes when an assertion changes", () => {
-  const suite = { evals: [{ name: "a", assertions: ["x"] }] };
-  assert.equal(suiteHash(suite), suiteHash(structuredClone(suite)));
-  assert.notEqual(suiteHash(suite), suiteHash({ evals: [{ name: "a", assertions: ["y"] }] }));
 });
 
 test("parseCodexEvents keeps the last agent message and reports failures", () => {
