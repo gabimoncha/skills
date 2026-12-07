@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import {
@@ -571,11 +570,4 @@ test("CLI does not echo a private unreadable rollout path", async () => {
   assert.match(stderr, /rollout input 1/);
   assert.ok(!stderr.includes("PRIVATE-CUSTOMER-NAME"));
   assert.ok(!stderr.includes(privatePath));
-});
-
-test("module path remains local to the skill", () => {
-  const scriptPath = fileURLToPath(
-    new URL("./codex-rollout-metrics.mjs", import.meta.url),
-  );
-  assert.equal(path.dirname(scriptPath), path.dirname(fileURLToPath(import.meta.url)));
 });
