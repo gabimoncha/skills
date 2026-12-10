@@ -23,7 +23,7 @@ asked for.
 | Data and auth | Convex with Clerk; for SQL, Drizzle with Neon and Better Auth | Firebase, Supabase |
 | Hosting | Cloudflare (Workers, Pages, R2) through Alchemy; Coolify for Docker | Vercel |
 | Code checks | oxlint, oxfmt, tsrs (TypeScript 7), hk hooks, fallow, `react-doctor` | ESLint, Prettier, Biome; tsc, tsgo; lefthook, husky; knip |
-| Formal verification | tla-ts, for TLA+ models of state machines and async flows | |
+| Formal verification | Spock (`github:leostera/spock`), for models of state machines and async flows | tla-ts |
 | Tests | `bun test` in Bun projects; otherwise Vitest. Vitest where convex-test needs it. `e2e` with agent-device (iOS) and agent-browser (web) | Maestro, Playwright, Detox |
 | CI and commits | GitHub Actions on Blacksmith runners, with `mise-action`; Conventional Commits; Renovate for dependency updates | GitHub-hosted runners |
 | Env and secrets | Infisical for environment variables; Varlock for agent access | |
