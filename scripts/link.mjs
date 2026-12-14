@@ -14,7 +14,15 @@ const selected = [
   "frontend-essentials/audit-website-copy",
 ];
 
-const { values } = parseArgs({ options: { "dry-run": { type: "boolean" } } });
+const { values } = parseArgs({
+  options: {
+    "dry-run": { type: "boolean" },
+    include: { type: "string", multiple: true, default: [] },
+  },
+});
+const sources = selected.map((skill) => resolve(import.meta.dirname, "../skills", skill));
+for (const dir of values.include) sources.push(resolve(dir));
+const names = new Set();
 const agents = join(homedir(), ".agents/skills");
 const claude = join(homedir(), ".claude/skills");
 const pending = [];
@@ -27,9 +35,13 @@ function location(file) {
   return join(statSync(dir, { throwIfNoEntry: false }) ? realpathSync(dir) : dir, basename(file));
 }
 
-for (const skill of selected) {
-  const source = resolve(import.meta.dirname, "../skills", skill);
-  const name = basename(skill);
+for (const source of sources) {
+  const name = basename(source);
+  if (names.has(name)) {
+    conflicts.push(`Duplicate skill: ${name}`);
+    continue;
+  }
+  names.add(name);
   if (!statSync(join(source, "SKILL.md"), { throwIfNoEntry: false })?.isFile()) {
     conflicts.push(`Missing skill: ${source}`);
     continue;

@@ -65,3 +65,38 @@ test("preflights all links before writing and keeps conflicting installs intact"
   expect(readdirSync(agent)).toEqual(["show-me"]);
   expect(readdirSync(claude)).toEqual(["pr"]);
 }));
+
+test("additional skill directories share the selection's dry run and conflict check", () => fixture(({ agent, claude, shared, link }) => {
+  const extra = join(shared, "extra");
+  const other = join(shared, "other");
+  const args = ["--include", extra, "--include", other];
+  for (const dir of [extra, other]) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "SKILL.md"), "# Test");
+  }
+  const dry = link(...args, "--dry-run");
+  expect(dry.status).toBe(0);
+  expect(dry.stdout).toContain("20 links planned");
+  expect(() => readdirSync(agent)).toThrow();
+  mkdirSync(join(claude, "other"), { recursive: true });
+  expect(link(...args).status).toBe(1);
+  expect(() => readdirSync(agent)).toThrow();
+  rmSync(join(claude, "other"), { recursive: true });
+  expect(link(...args).status).toBe(0);
+  for (const dir of [agent, claude]) {
+    expect(realpathSync(join(dir, "extra"))).toBe(realpathSync(extra));
+    expect(realpathSync(join(dir, "other"))).toBe(realpathSync(other));
+  }
+  expect(link(...args).stdout).toContain("0 links created");
+}));
+
+test("a missing or duplicate skill is rejected before any links are created", () => fixture(({ agent, shared, link }) => {
+  const duplicate = join(shared, "show-me");
+  mkdirSync(duplicate, { recursive: true });
+  writeFileSync(join(duplicate, "SKILL.md"), "# Test");
+  const result = link("--include", duplicate, "--include", join(shared, "missing"));
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Duplicate skill: show-me");
+  expect(result.stderr).toContain("Missing skill:");
+  expect(() => readdirSync(agent)).toThrow();
+}));
