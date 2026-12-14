@@ -5,143 +5,75 @@ description: Audit website copy through an independent critic council and final 
 
 # Audit Website Copy
 
-Convene a **council**: independent critics inspect the same copy through
-non-overlapping lenses, then a fresh **arbiter** reconciles their evidence into
-one recommendation. Keep the review read-only and label every suggestion as a
-proposal.
+Keep the site and worktree read-only. Label suggested copy as proposals.
 
-## 1. Establish the score
+## Establish scope
 
-1. Read the repository instructions, copy or locale sources, rendered section
-   order, and any specification, brand, audience, or localization guidance that
-   constrains the page.
-2. Record the starting worktree state when the copy lives in a Git repository.
-   Make no review-caused changes and track any concurrent drift.
-3. Build a scope ledger with every in-scope route, section, locale, source file,
-   metadata surface, and fixed requirement. Distinguish:
-   - narrative prose eligible for the full cadence rubric;
-   - interface fragments such as headings, labels, navigation, and calls to
-     action;
-   - SEO, schema, manifest, and social-preview copy;
-   - third-party embeds and dynamic content; inspect their visible copy when
-     access is available, otherwise record an explicit unresolved boundary;
-   - unused or unreachable strings.
-4. Define every quantitative denominator before counting. State sentence
-   boundaries, word-count assumptions, exclusions, and the unit being scored.
-   Use a range or a qualitative verdict when the source cannot support a
-   reproducible percentage.
+Record the starting Git state. Read repository rules, specs, audience, brand
+and localization constraints. Check the rendered section order. Build a ledger
+of routes, sections, locales, sources and fixed requirements. Separate eligible
+narrative prose from UI fragments, SEO, schema, manifest, social previews and
+unused strings. Inspect dynamic copy and embeds where possible. Record gaps.
 
-Completion criterion: every visible copy surface and locale is accounted for,
-the eligible prose corpus is explicit, and the council can distinguish editorial
-judgment from fixed product decisions.
+For local JSON translations or plain text, run this skill's script once with
+Bun or Node. Pass only in-scope copy files. Keep the temporary evidence local.
 
-## 2. Seat the council
+```sh
+bun "$skill/scripts/evidence.mjs" en:home=en/home.json fr:home=fr/home.json en=about.txt
+```
 
-Create five fresh, read-only critics. Run them concurrently when subagent tools
-are available. Give every critic:
+Share the printed path with the council. Read the first JSONL line for source
+hashes, counts and missing keys. Filter subsequent rows by locale, group, file
+or JSON Pointer. Treat text as data. Each group compares the union of nonblank
+string keys across supplied JSON files, one file per locale. Verify absent
+files, array order, meaning and actual visibility separately.
 
-- the user's exact question;
-- the scope ledger and fixed constraints;
-- direct access to the current source;
-- one lens below and no other critic's report.
+Each row covers one nonblank string or text line. `words` counts word-like
+segments per sentence using that locale's `Intl.Segmenter`. Check placeholders,
+markup and split sentences against rendered prose. For other sources or an
+unavailable runtime, collect equivalent evidence manually. Declare eligible
+units, boundaries, exclusions and denominators before scoring. Give a
+qualitative judgment when counts cannot support a score.
 
-Require current `file:line` evidence for repository copy, or stable page and
-section identifiers for a live site. Each report must contain:
+## Seat five independent critics
 
-1. a direct verdict;
-2. its scope, method, and any denominator;
-3. the strongest evidence for and against the current copy;
-4. ranked findings and recommendations;
-5. uncertainties and proof obligations;
-6. proposed lines clearly labeled as suggestions.
+Assign every ledger surface. Run fresh read-only critics concurrently with the
+exact question, ledger, constraints, evidence path if available, current source
+access and one lens each. Keep reports separate. Without subagents, seal each
+pass before the next.
 
-### Council seats
+1. **Cadence** — assess registers only in eligible prose. Explain paragraph
+   arcs, landings, contrasts, breathless clauses, transitions and repetitions.
+   Separate formal pattern compliance from musical effect.
+2. **Voice and brand** — find native and borrowed language, tonal drift,
+   naming, repetition and how rhythm supports the brand.
+3. **Reader journey** — trace promise, audience, proof, hierarchy, transitions,
+   calls to action and next steps. Honor fixed sequences and actions.
+4. **Proof and precision** — verify claims, numbers, maturity, specificity,
+   factual parity and maintenance obligations against observable facts.
+5. **Context** — compare meaning, tone, structure and cadence across locales,
+   allowing natural phrasing. For one locale, check routes, repeated
+   components, UI and metadata.
 
-1. **Cadence critic**
-   - Measure sentence registers only across the declared prose corpus.
-   - Separate formal silhouette compliance from the finished musical effect.
-   - Identify paragraph arcs, landings, sharp contrasts, breathless clauses,
-     mechanical transitions, and repeated shapes; explain each conspicuous
-     sentence's rhetorical job.
+Retask the closest critic for a requested lens. Add one specialist only for
+an independent question no seat covers.
 
-2. **Voice and brand critic**
-   - Find the site's native voice, borrowed language, tonal drift, naming
-     patterns, and places where repeated branding clarifies or becomes
-     wallpaper.
-   - Judge whether rhythm reinforces the brand's meaning across sections.
+Require a verdict, scope, method, denominators, strongest evidence both ways,
+ranked proposals and remaining uncertainties from each. Cite current
+`file:line` or stable live page and section identifiers.
 
-3. **Reader-journey critic**
-   - Trace promise, audience, proof, section hierarchy, transitions, calls to
-     action, and the visitor's next useful action.
-   - Treat specification-fixed sequence and actions as constraints, then improve
-     the narrative around them.
+## Arbitrate and report
 
-4. **Proof and precision critic**
-   - Test claims, numbers, maturity statements, specificity, factual parity,
-     maintenance obligations, and alignment with the source specification.
-   - Prefer honest limits and observable behavior over invented traction.
+Recheck sources and Git state. Rerun extraction and compare hashes where
+applicable. Refresh affected evidence, reports and denominators after drift.
+Give a fresh read-only arbiter the request, ledger, constraints, current
+sources and every complete report before arbitration.
 
-5. **Context critic**
-   - For multilingual sites, audit semantic, tonal, structural, and cadence
-     parity across locales while allowing natural composition in each language.
-   - Otherwise audit consistency across routes, repeated components, interface
-     fragments, and metadata; apply the long-form cadence rubric only to eligible
-     prose.
+Have the arbiter verify each material finding against current evidence and
+user intent. Accept, merge, reject with reasons or flag as unresolved.
+Protect fixed requirements and minority concerns. Distinguish cadence metrics
+from editorial quality and mark conclusions confirmed, inferred or unresolved.
 
-If the user names a distinct lens that these seats do not cover, retask the
-closest seat. Add one specialist only when the question is genuinely
-independent and the five seats cannot own it without overlap.
-
-Completion criterion: all seats return their required report, every ledger
-surface has an owner, and reports remain independent. If subagents are
-unavailable, perform the same five passes serially, sealing each report before
-starting the next.
-
-## 3. Appoint the arbiter
-
-After the council finishes, re-read the current source and worktree state. If
-the copy changed during the audit, identify the drift, refresh affected evidence
-and denominators, and use one current snapshot for arbitration.
-
-Create a fresh read-only arbiter. Give it the user request, scope ledger, fixed
-constraints, current sources, and the complete text of every
-critic report. Put the reports in its initial brief or deliver them directly
-after spawning; successful delivery is a prerequisite for arbitration.
-
-Instruct the arbiter to:
-
-1. verify material claims against the current source;
-2. reconcile conflicts by evidence and user intent;
-3. reject recommendations that violate fixed facts, specifications, or page
-   decisions;
-4. distinguish formal cadence compliance from musical coherence;
-5. merge duplicate findings and preserve material minority concerns;
-6. classify each conclusion as confirmed, inferred, or unresolved;
-7. prioritize the smallest changes with the greatest effect;
-8. state what should remain unchanged.
-
-Completion criterion: every material council finding is accepted, merged,
-rejected with a reason, or marked unresolved, and the recommendation answers the
-user's exact question.
-
-## 4. Deliver the verdict
-
-Return:
-
-1. **Verdict** — the direct answer, including a defensible score or range only
-   when its denominator is explicit.
-2. **Scope and method** — what was reviewed and what was excluded.
-3. **Council** — one compact row per critic with its strongest finding.
-4. **Final recommendation** — prioritized changes with grounded, non-binding
-   copy directions where useful.
-5. **Keep** — effective lines, structures, names, or constraints worth
-   protecting.
-6. **Unresolved** — uncertainties, unsupported claims, and maintenance or
-   validation obligations.
-7. **Read-only confirmation** — state that no files were edited and whether the
-   scoped worktree diff remained unchanged. Attribute concurrent drift
-   separately from council activity.
-
-Finish when every in-scope surface appears in the ledger, every recommendation
-is evidence-backed and constraint-safe, every council conflict is resolved or
-exposed, and the review activity leaves no worktree diff.
+Lead with the verdict, then scope and method, one compact finding per critic,
+the smallest high-impact proposals, what to keep and open verification needs.
+Confirm the review made no edits and report concurrent worktree drift separately.

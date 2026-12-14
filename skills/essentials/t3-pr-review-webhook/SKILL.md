@@ -1,6 +1,6 @@
 ---
 name: t3-pr-review-webhook
-description: Set up webhook-triggered PR reviews in T3 Code for a GitHub repository. Each new or ready PR gets its own thread that reviews it with read-only delegates, publishes the review, and watches for new pushes.
+description: Set up T3 Code reviews for new and ready GitHub PRs, optionally filtered by author.
 disable-model-invocation: true
 metadata:
   internal: true
@@ -8,167 +8,99 @@ metadata:
 
 # T3 PR review webhook
 
-Set up a **review task** for a target repository: one T3 webhook task and its
-own GitHub repository webhook. Each matching PR event starts a new thread with
-the run prompt from [references/run-prompt.md](references/run-prompt.md). That
-thread reviews the PR, publishes the review, and watches the PR.
-
-The task and its threads run on the T3 environment of this thread. That host
-must stay running, and its `gh` login must work, or no review runs.
-
-Keep the signing secret out of the transcript. The user enters it only in
-`request_secret` cards. You pass only a `secretRef` or a file path.
+Create one T3 task and one GitHub webhook per author scope. Each matching PR
+starts its own review thread. The T3 host must stay running with working
+`gh` access. Collect the signing secret only through `request_secret` cards.
+Keep it out of the transcript and preparation script.
 
 ## Check the prerequisites
 
-Stop at the first failed check. Tell the user the fix.
+Stop at the first failure and explain the fix.
 
-1. Check GitHub access: `gh auth status` must pass. Then resolve the
-   repository: `gh repo view <arg> --json nameWithOwner,viewerPermission,url`.
-   Use `nameWithOwner` exactly as GitHub returns it, because the repository
-   filter compares case-sensitive text. `viewerPermission` must be `ADMIN`,
-   because only an admin can add a repository webhook.
-2. Check the project. Get this thread's id from `parentThreadId` in
-   `orchestrator_capabilities`, and its `projectId` from `t3_thread_read`.
-   Read the project with `t3_project_read`. Its `repositoryIdentity.displayName`
-   (or, if that is null, `git -C <workspaceRoot> remote get-url origin`) must
-   name `nameWithOwner`; ignore case. If not, stop. Tell the user to open a
-   thread in that repository's T3 project and invoke this skill there. If no
-   project has the repository, offer to clone it with `t3_project_clone` and
-   register it with `t3_project_create`, so the user can open that thread.
-   The reason: a `secretRef` works only in the project of the thread that
-   asked for it.
-3. Check the run settings. Each run thread gets this thread's model, runtime
-   mode, and interaction mode, from `orchestrator_capabilities`.
-   `interactionMode` must be `default`. `runtimeMode` must be `auto` or
-   `full-access`, because a run thread that waits for an approval stalls with
-   nobody there.
-4. Find the existing review tasks: `list_scheduled_tasks` with the
-   `projectId`. A review task has a title that starts with
-   `T3 PR review webhook: <nameWithOwner>`, `schedule.type` `webhook`, and a
-   filter `body.repository.full_name` `equals` `<nameWithOwner>`. Read each
-   one's author scope from its `schedule.filters`, not from its title (see
-   "Author scopes").
+1. Check `gh auth status`, then `gh repo view <arg> --json nameWithOwner,viewerPermission,url`.
+   Require `ADMIN` and keep the exact case of `nameWithOwner` for the filters.
+2. Get `parentThreadId` from `orchestrator_capabilities`, then `projectId`
+   from `t3_thread_read`. Check `t3_project_read` for `repositoryIdentity.displayName`
+   (fallback `git -C <workspaceRoot> remote get-url origin`). Match repositories
+   ignoring case. A `secretRef` belongs to this project. For a mismatch, direct
+   the user to the correct project, or offer `t3_project_clone` and
+   `t3_project_create` if missing.
+3. Runs inherit this thread's model and modes. In `orchestrator_capabilities`
+   require `interactionMode: default` and `runtimeMode: auto` or `full-access`
+   so unattended runs can complete.
+4. Call `list_scheduled_tasks` with `projectId`. Find webhook tasks with the
+   title prefix `T3 PR review webhook: <nameWithOwner>` and an `equals`
+   filter on `body.repository.full_name` for this repository. Read
+   `body.pull_request.user.login` filters for scope (none means all,
+   `in` includes, `notEquals` excludes). Fetch each match by
+   `scheduledTaskId` for its prompt.
 
 ## Ask the user
 
-If review tasks exist, list them first: title, author scope, and the
-`Trusted settings` line of the task's `prompt`. Then ask all questions in
-one message. Skip a question that the user already answered.
+List existing titles, scopes and each prompt's `Trusted settings` first.
+Ask together for any unanswered choices.
 
-1. **Publish mode.** Publish each review as a GitHub review with the `COMMENT`
-   event (`github`), or keep it only in the T3 thread (`thread`).
-2. **PR authors.** Review PRs from all authors, only from some authors (for
-   example, only Dependabot and Renovate), or from all authors except some.
-3. **Push check interval.** How often each review thread checks its PR for
-   new pushes, a merge, or a close. Offer 15 minutes, 1 hour, and 4 hours, or
-   another value of at least 1 minute. A new push gets its review on the next
-   check.
-4. **Review model.** Default: `gpt-6.3-astra` on a Codex provider, with
-   `reasoningEffort` `high`. Offer the other models from
-   `orchestrator_capabilities`.
-5. Only if review tasks exist: **add** a new task beside them, **replace**
-   one or more of them, or **stop**.
+1. Publish a GitHub `COMMENT` review (`github`) or keep it in T3 (`thread`).
+2. Review all authors, only listed authors, or all except listed authors.
+3. Check for pushes, merges and closes every 15 minutes, 1 hour, 4 hours
+   or a custom interval of at least 1 minute. New pushes get reviewed on
+   the next check.
+4. Default to `gpt-6.3-astra` on Codex with `reasoningEffort: high`.
+   Offer alternatives from `orchestrator_capabilities`. Search for the chosen
+   model, verify its option IDs and values, and ask again if unavailable or
+   the provider lists constraints.
+5. For existing tasks, add alongside them, replace selected tasks or stop.
+   On stop, report existing tasks and end here.
 
-If the user chose stop, end here. Report the existing tasks.
+For named authors, confirm exact case-sensitive logins including `[bot]` against recent authors.
+Self-hosted bots may use custom names.
 
-For the review model, find it in `orchestrator_capabilities` (use `search`).
-Keep its `providerInstanceId`, and build the options object from the option
-ids listed for that model, such as `{"reasoningEffort": "high"}` for Codex or
-`{"effort": "high"}` for Claude. If the provider lists `constraints` or no
-such model, ask again.
+```sh
+gh api 'repos/<nameWithOwner>/pulls?state=all&per_page=100' --jq '[.[].user.login] | unique'
+```
 
-For an author list, get the exact GitHub logins. The filter compares exact,
-case-sensitive text, and bot logins end in `[bot]`. A self-hosted Renovate
-uses its own app's login. Confirm the logins against recent PR authors. The
-REST API returns them in the same form as the webhook payload:
-`gh api 'repos/<nameWithOwner>/pulls?state=all&per_page=100' --jq '[.[].user.login] | unique'`.
+## Prepare locally
 
-## Author scopes
+Resolve `scripts/prepare.mjs` relative to this skill. Pass only these fields
+as JSON on stdin with Bun or Node. Use real IDs from the checks above.
 
-A scope is one of three kinds. Each kind maps to filters on
-`body.pull_request.user.login`:
+```json
+{
+  "repo": "Example/Docs", "publish": "thread", "minutes": 15,
+  "provider": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "high"},
+  "authors": {"only": ["docs[bot]"]}, "existing": [], "replace": []
+}
+```
 
-| Scope | Filters | Title suffix |
-| --- | --- | --- |
-| All authors | none | `(all authors)` |
-| Only `A` | one `in` filter: `{"path": "body.pull_request.user.login", "op": "in", "value": [<A>]}` | `(only a1, a2)` |
-| All except `E` | one `notEquals` filter per login in `E` | `(all except e1, e2)` |
-
-A task takes at most 16 filters, so at most 12 excluded logins.
-
-Two scopes overlap when one login can match both:
-
-- All authors overlaps every scope.
-- Only `A1` and only `A2` overlap when `A1` and `A2` share a login.
-- Only `A` and all except `E` overlap when a login in `A` is not in `E`.
-- All except `E1` and all except `E2` always overlap.
-
-Compare the new scope with each existing task that stays. Replaced tasks do
-not count. If a scope overlaps, name the task and the logins that match
-both, and ask the user to narrow a scope. A common split is only
-`dependabot[bot], renovate[bot]` in one task, and all except the same
-logins in the other.
+- `provider` is the chosen `providerInstanceId`. Other `authors` shapes are
+  `"all"` and `{"except":["docs[bot]"]}` (12 exclusions max).
+- Map every matching task to `{id: scheduledTaskId, filters: schedule.filters}`
+  in `existing`. Put only user-selected replacement IDs in `replace`.
+- Stop on errors. For overlapping scopes name each conflicting task and
+  matching logins, ask the user to narrow the scope and rerun.
+- Parse stdout as JSON in the tool layer. Keep the result there for the
+  schedule call and show only a short summary. The script fills the
+  [review prompt](references/run-prompt.md) and validates the filters.
 
 ## Create the T3 webhook task
 
-1. Tell the user to make a new random secret for this review task in their
-   own terminal or password manager, for example with
-   `openssl rand -hex 32`. They paste the same value into two cards: card 1
-   for T3, card 2 for GitHub.
+1. Have the user generate a fresh random secret in a password manager or
+   their terminal (`openssl rand -hex 32`). They paste the same value into
+   two cards, first T3 and later GitHub.
 2. Call `request_secret` with
    `label: "Webhook secret for <title> (card 1 of 2)"` and
    `reason: "T3 checks the GitHub webhook signature with this secret."`.
-   Keep the `secretRef`.
-3. Build the prompt. Copy the template from
-   [references/run-prompt.md](references/run-prompt.md), and fill in its
-   placeholders.
-4. Call `schedule_task`:
-
-   ```json
-   {
-     "title": "T3 PR review webhook: <nameWithOwner> <title suffix>",
-     "projectId": "<projectId>",
-     "bindToCurrentThread": false,
-     "clientRequestId": "t3-pr-review-webhook:<nameWithOwner>:<UTC timestamp>",
-     "prompt": "<filled template>",
-     "schedule": {
-       "type": "webhook",
-       "signature": {
-         "header": "x-hub-signature-256",
-         "encoding": "hex",
-         "prefix": "sha256=",
-         "secretRef": "<secretRef>"
-       },
-       "filters": [
-         { "path": "headers.x-github-event", "op": "equals", "value": "pull_request" },
-         { "path": "body.action", "op": "in", "value": ["opened", "reopened", "ready_for_review"] },
-         { "path": "body.pull_request.draft", "op": "equals", "value": "false" },
-         { "path": "body.repository.full_name", "op": "equals", "value": "<nameWithOwner>" },
-         <author filters>
-       ],
-       "dedupe": {
-         "replayKey": "{{headers.x-github-delivery}}",
-         "coalesceKey": "{{body.repository.full_name}}#{{body.number}}",
-         "coalesceWindowSeconds": 60
-       }
-     }
-   }
-   ```
-
-   Replace `<author filters>` with the filters of the scope, or remove it for
-   all authors. The coalesce window joins `opened` and `ready_for_review`
-   events for one PR into one run.
-
-   Make the timestamp once per setup and reuse it for retries. The save
-   spends the `secretRef`, and a retry with the same `clientRequestId` keeps
-   the secret that the first save stored. If the call fails with no task
-   saved, ask for a new card 1.
-5. If the result has no `webhookUrl`, T3 Connect remote access is off.
-   Delete the task with `delete_scheduled_task`. Tell the user to turn on
-   **T3 Connect** in **Settings → Connections** on the desktop host, or to run
-   `t3 connect` on a command-line host, and then to invoke this skill again.
-   Stop.
+3. Call `schedule_task` with the prepared `title` and full `prompt`,
+   `projectId`, `bindToCurrentThread: false`, and
+   `clientRequestId: "t3-pr-review-webhook:<nameWithOwner>:<UTC timestamp>"`.
+   Set `schedule.type` to `webhook`, copy the prepared `filters` and `dedupe`
+   into `schedule`, and always add `schedule.signature` with
+   `header: "x-hub-signature-256"`, `encoding: "hex"`, `prefix: "sha256="`
+   and the card's `secretRef`. Reuse the same request ID on retries.
+   The save spends the reference. If no task was saved, ask for a new card 1.
+4. If creation returns no `webhookUrl`, delete the new task with
+   `delete_scheduled_task` and stop. Tell the user to check run permission
+   and **Settings → Connections → T3 Connect** (or `t3 connect`) before retrying.
 
 ## Register the GitHub webhook
 
@@ -179,7 +111,7 @@ wait for a yes:
 - payload URL: the `webhookUrl`
 - events: `pull_request` only
 - content type: `application/json`
-- secret: the value from card 2
+- signing secret supplied privately through card 2 (omit its value)
 
 If the user says no, ask whether to delete the T3 task or keep it for manual
 setup in the repository's webhook settings.
