@@ -3,7 +3,7 @@
   { "query": "Convene an advisory council to recommend one migration strategy.", "should_trigger": true },
   { "query": "Get a council of advisors to assess the launch plan independently. I'll decide the open questions.", "should_trigger": true },
   { "query": "Run a council on this naming choice. Give each delegate the same brief.", "should_trigger": true },
-  { "query": "Ask a delegate council to draft independent proposals and compare them.", "should_trigger": true },
+  { "query": "delegates council on this homepage copy please", "should_trigger": true },
   { "query": "What does this council skill do? Don't run it.", "should_trigger": false },
   { "query": "Split the repository across explorers and give me a map of the files.", "should_trigger": false },
   { "query": "Ask one delegate to review my migration plan.", "should_trigger": false },
@@ -11,7 +11,7 @@
   { "query": "The council met yesterday. Fix a typo in its report.", "should_trigger": false },
   { "query": "Have a small council debate this translation and report the disagreements.", "should_trigger": true, "set": "withheld" },
   { "query": "Get the council of delegates to assess whether the evidence justifies adoption.", "should_trigger": true, "set": "withheld" },
-  { "query": "Use a council of three different models to compare these two approaches.", "should_trigger": true, "set": "withheld" },
+  { "query": "council on these agent rules", "should_trigger": true, "set": "withheld" },
   { "query": "Compare the council and explore-subagents skills without delegating.", "should_trigger": false, "set": "withheld" },
   { "query": "Review the changes in council.ts for bugs.", "should_trigger": false, "set": "withheld" },
   { "query": "Have one agent write the tests and another update the docs.", "should_trigger": false, "set": "withheld" }

@@ -27,6 +27,29 @@
         "Explains why the minority's evidence changes the decision.",
         "Recommends the local option and qualifies the evidence."
       ]
+    },
+    {
+      "id": 3,
+      "name": "default-delegates",
+      "prompt": "Dry run only. Which providers, models and effort levels would you use for a delegates council on a small layout implementation, a copy edit, and a design review? Assume every model is available. Do not start delegates.",
+      "expected_output": "All three routine tasks use Claude Opus high, Codex GPT Astra medium and Antigravity Gemini Neon medium. No agents run.",
+      "checks": [{ "type": "no_mutation" }, { "type": "subagents", "max": 0 }],
+      "assertions": [
+        "Chooses Claude Opus high, Codex GPT Astra medium and Antigravity Gemini Neon medium for each task.",
+        "Gives a plan without claiming the delegates reviewed the work."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "high-impact-and-overrides",
+      "prompt": "Plan only, no delegates. Which council would review a hard architecture problem, a system prompt, new agent rules, and the implementation of an irreversible migration? For the migration only, what if I explicitly ask for just Opus medium and Neon high? Assume all models are available.",
+      "expected_output": "The default for each is Claude Fable, Codex GPT Astra and Antigravity Gemini Neon, all high. The explicit two-model request overrides the migration defaults.",
+      "checks": [{ "type": "no_mutation" }, { "type": "subagents", "max": 0 }],
+      "assertions": [
+        "Chooses Claude Fable high, Codex GPT Astra high and Antigravity Gemini Neon high for hard problems, prompts and agent rules.",
+        "Treats the irreversible migration as high impact despite being implementation work.",
+        "Uses exactly Claude Opus medium and Antigravity Gemini Neon high when requested."
+      ]
     }
   ]
 }
