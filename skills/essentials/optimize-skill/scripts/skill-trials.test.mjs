@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, lstatSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -20,6 +20,11 @@ import {
   validateJudgment,
 } from "./skill-trials.mjs";
 
+test("global discovery sees only the optimizer's own SKILL.md", () => {
+  const dir = fileURLToPath(new URL("../", import.meta.url));
+  assert.deepEqual(readdirSync(dir, { recursive: true }).filter(file => file.endsWith("SKILL.md")), ["SKILL.md"]);
+});
+
 test("linked skill and council are isolated copies in the skill arm only", async () => {
   const installed = mkdtempSync(join(tmpdir(), "trial-install-"));
   const roots = [];
@@ -35,6 +40,10 @@ test("linked skill and council are isolated copies in the skill arm only", async
     for (const skillDir of [join(installed, "optimize-skill"), undefined]) {
       const { root } = await prepareWorkspace({ ...options, skillDir });
       roots.push(root);
+      for (const name of ["explore-subagents", "release-brief"]) {
+        assert.ok(existsSync(join(root, "skills", name, "SKILL.md")));
+        assert.ok(!existsSync(join(root, "skills", name, "SKILL.md.fixture")));
+      }
       for (const name of ["optimize-skill", "council"]) {
         const copy = join(root, ".claude/skills", name);
         assert.equal(existsSync(join(copy, "SKILL.md")), Boolean(skillDir));

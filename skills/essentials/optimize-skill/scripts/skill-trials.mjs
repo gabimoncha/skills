@@ -3,6 +3,8 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  constants,
+  copyFile,
   cp,
   mkdir,
   mkdtemp,
@@ -308,6 +310,13 @@ export async function prepareWorkspace({ evalsDir, files, skillDir, companions =
     const info = await stat(source);
     if (info.isDirectory()) await cp(source, root, { recursive: true });
     else await cp(source, path.join(root, path.basename(source)));
+  }
+  // Keep nested skills out of global discovery until the trial has its own copy.
+  for (const file of await readdir(root, { recursive: true })) {
+    if (path.basename(file) !== "SKILL.md.fixture") continue;
+    const source = path.join(root, file);
+    await copyFile(source, path.join(path.dirname(source), "SKILL.md"), constants.COPYFILE_EXCL);
+    await rm(source);
   }
   await execute("git", ["init", "-q"], { cwd: root });
   await execute("git", ["add", "-A"], { cwd: root });
