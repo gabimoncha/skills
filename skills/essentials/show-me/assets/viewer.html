@@ -175,7 +175,13 @@ function diff(files) {
     next.disabled = prev.disabled = changes.length < 2;
     if (changes.length) jump(0);
     else count.textContent = "No line changes";
-    if (!patch.childElementCount) patch.append(element("div", "hunk", "No unified diff hunks"));
+    if (!patch.childElementCount) {
+      const metadata = files[select.selectedIndex].patch.split(/\r?\n/)
+        .filter(line => /^(Binary files |rename |copy |(?:old|new|deleted) (?:file )?mode )/.test(line));
+      for (const line of metadata.length ? metadata : ["No unified diff hunks"]) {
+        patch.append(element("div", "hunk", line));
+      }
+    }
   }
   prev.onclick = () => jump(index - 1);
   next.onclick = () => jump(index + 1);

@@ -1,9 +1,9 @@
 # Interactive views
 
-Resolve the script relative to this skill. Write one JSON object in a temporary directory, then run this command with Bun or Node. Keep the output there too.
+For Git diffs and tracked paths use the direct commands in [SKILL.md](SKILL.md). For custom views write one JSON object in a temporary directory and run the same viewer without arguments.
 
 ```sh
-bun "$skill/scripts/render.mjs" < "$tmp/view.json" > "$tmp/show-me.html"
+bun "$viewer" < "$tmp/view.json" > "$tmp/show-me.html"
 ```
 
 Choose one input shape. The output works offline. Follow the preview and delivery steps in [SKILL.md](SKILL.md). If neither runtime is available, use the Markdown fallback.

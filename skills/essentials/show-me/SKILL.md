@@ -6,24 +6,30 @@ metadata:
   internal: true
 ---
 
-Lead with the smallest visual that answers the current question. Keep only the labels, boundaries and decisions that matter. Put any explanation beside the part it explains. Skip the preamble.
+Lead with one focused visual. Skip the preamble. Keep sensitive data local.
 
-## Choose the shape
+## Git changes and file trees
 
-- **Logic** — sketch the decision in pseudocode. Show the complete block when the user needs to copy it or most of it is new.
-- **Changes** — show a focused diff of code, file layout, component structure, calls or state transitions. Preserve enough context to see ownership and order.
-- **Hierarchy** — draw calls in execution order, components with relevant state and module boundaries, or files with a short responsibility beside each. Collapse secondary branches.
-- **Topology** — nest parts inside their owner, put peers side by side and draw a shared resource once underneath. Use arrows only for actual direction.
-- **Flow** — use a sequence for messages, a state diagram for transitions or a flowchart for decisions. Label paths with events or conditions.
-- **UI or comparison** — show one focused HTML view using the product's typography, spacing and labels.
+Run from the repo root. Set `viewer` to this skill's absolute `scripts/render.mjs` path. Use Bun or Node. Pick one command and scope it to relevant, shareable paths. Both modes use tracked files only.
 
-Give each color one meaning across views, such as owner or state. Pair it with a label, symbol or line style. Use theme colors for both appearances.
+```sh
+bun "$viewer" diff HEAD -- src    # staged + unstaged vs HEAD
+bun "$viewer" diff --staged       # staged only
+bun "$viewer" diff -- src         # unstaged only
+bun "$viewer" diff main...HEAD    # branch changes
+bun "$viewer" tree src tests      # tracked paths in the index
+```
 
-## Show it
+Pass the printed path directly to the preview tools. Skip reading the patch, generated HTML and template into context. If empty, report the scope checked.
 
-1. In T3 with `html_preview` and `html_render`, use inline HTML for diagrams, comparisons, diffs and expandable trees. For diffs, trees and shared layers, use the [bundled viewer](VIEWER.md). For other shapes, write a self-contained HTML document with inline CSS and scripts. Keep the page transparent and fluid, without an outer frame, side padding or viewport heights. Use T3's `--foreground`, `--border`, `--chart-1` through `--chart-6` and font variables with standalone fallbacks. Use text nodes for data and escape any data embedded in HTML.
-2. Call `html_preview` first. Inspect the image, console and content height. Check a narrow phone width and the opposite appearance. Fix clipping, contrast or errors and preview again. Pass the same finished document and measured desktop height within the tool's limits to `html_render`. Let the visual speak for itself.
-3. Without inline HTML, use Markdown for simple views. Use fenced `diff`, pseudocode, indented trees or Mermaid with labeled subgraphs and consistent `classDef` strokes. If diagrams cannot render, use a text sketch.
-4. When interaction or layout matters outside T3, save a standalone HTML file in a temporary directory and link it. On a local desktop, open the quoted path using macOS `open`, Linux `xdg-open`, WSL `wslview` or Windows PowerShell `Start-Process -FilePath`. On remote or headless hosts or if opening fails, provide the file and a short Markdown equivalent.
+## Other views
 
-Keep sensitive content local. Use synthetic data for reusable examples and tests.
+- Use [viewer inputs](VIEWER.md) for proposed diffs, annotated call or component trees and shared layers. Nest parts inside owners and place peers side by side.
+- Sketch logic in pseudocode. Show a complete block for a copyable result.
+- Draw messages in sequence, decisions as flows and state transitions with labeled events. Use one meaning per color plus text or symbols. Match product styling for UI.
+
+## Delivery
+
+In T3, use HTML for diagrams, comparisons, diffs and expandable trees. Call `html_preview` first at desktop and phone widths in opposite appearances. Check images and console, fix issues and preview again. Call `html_render` with that file and the measured desktop height within tool limits. Keep custom HTML self-contained, fluid and transparent. Use T3 theme variables with fallbacks and render data as text.
+
+Elsewhere use Markdown diffs, indented trees or Mermaid with labeled subgraphs and consistent `classDef` strokes. Use a text sketch if needed. For interactive HTML, link the temporary file. On a local desktop open its quoted path with `open` (macOS), `xdg-open` (Linux), `wslview` (WSL) or `Start-Process -FilePath` (PowerShell). On headless hosts or failure include the Markdown equivalent.
