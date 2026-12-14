@@ -1,7 +1,7 @@
 interface:
   display_name: "Optimize Skill"
-  short_description: "Improve skills through controlled experiments"
-  default_prompt: "Use $optimize-skill to improve a target skill through bounded blind experiments against a frozen success rubric."
+  short_description: "Test skill improvements, including scripted workflows"
+  default_prompt: "Use $optimize-skill to identify repeatable work, test script or instruction changes and have the council check the evidence before adoption."
 
 policy:
   allow_implicit_invocation: false

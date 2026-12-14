@@ -104,6 +104,12 @@ A skill arm installs the skill without its `evals/` directory, plus each
 `--skill` is the no-skill arm. Keep installed skills out of fixtures, or the
 no-skill arm sees them too.
 
+For trials of `optimize-skill` itself, pass the frozen sibling `council`
+directory with `--companion` in the skill arms. Keep its files out of the
+fixture. For a scripted target, include its runtime and assets in the frozen
+environment. Run helper tests separately and declare any files needed for
+independent grading in `outputs`.
+
 ```sh
 S=scripts/skill-trials.mjs
 node $S run --evals <skill>/evals/evals.json --out <iteration> --set visible \
@@ -152,8 +158,9 @@ the CLI's own estimate.
   count them as skill value.
 - Suspect tasks: assertions that fail in every arm. Read the transcripts;
   usually the case or the assertion is wrong.
-- Flakiness: a case that passes in some trials and fails in others. Tighten
-  the instruction the transcripts show the agent reading differently.
+- Flakiness: a case that passes in some trials and fails in others. Look for
+  mechanical steps that can use [a tested helper](script-candidates.md) or
+  an instruction the transcripts show the agent interpreting differently.
 - Cost outliers: a trial that takes several times longer than its peers.
   Read its transcript for the wasted work.
 - Trigger misses: should-trigger queries where the agent did the job without

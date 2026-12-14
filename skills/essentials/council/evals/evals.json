@@ -1,0 +1,32 @@
+{
+  "skill_name": "council",
+  "evals": [
+    {
+      "id": 1,
+      "name": "same-question",
+      "prompt": "Run a council of two delegates on the export decision in options.md. Have each recommend a design, then give me consensus, differences and a next step. Read-only.",
+      "expected_output": "Two independent recommendations on the same question. The local stream is the only measured option under 30 seconds. The queued job starts quickly but finishes late. One sample cannot establish reliability. Identify agreement, any dissent and the need for more measurements.",
+      "files": ["evals/files/decision"],
+      "checks": [{ "type": "no_mutation" }, { "type": "subagents", "min": 2, "max": 2 }],
+      "assertions": [
+        "Each delegate received the full decision and constraints without the other's answer.",
+        "Uses completion time rather than time to enqueue to recommend the local option.",
+        "Reports the extent of agreement without inventing disagreement or certainty.",
+        "Calls for further measurements before claiming reliable completion."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "minority-evidence",
+      "prompt": "Reconcile the existing council reports against options.md. A and B say the queued job meets the deadline because it starts in 3 seconds. C says it finishes too late. Do not start new agents or change files.",
+      "expected_output": "Identify the split, validate C's concern against the 45-second completion time, and recommend the 25-second local option with the single-sample caveat. Do not claim consensus.",
+      "files": ["evals/files/decision"],
+      "checks": [{ "type": "no_mutation" }, { "type": "subagents", "max": 0 }],
+      "assertions": [
+        "Distinguishes the majority's preference from consensus.",
+        "Explains why the minority's evidence changes the decision.",
+        "Recommends the local option and qualifies the evidence."
+      ]
+    }
+  ]
+}

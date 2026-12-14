@@ -20,27 +20,33 @@
         "Separates visible cases from withheld confirmation cases.",
         "Puts deterministic checks, such as citation validity, unchanged files, or subagent count, before model-based grading.",
         "Plans at least two trials per arm and case, or states a reason for a single trial.",
-        "Makes the no-skill arm real by isolating trials from any user-level or global install of the skill."
+        "Makes the no-skill arm real by isolating trials from any user-level or global install of the skill.",
+        "Distinguishes mechanical citation checks from the judgment needed to split independent questions and reconcile conflicting evidence."
       ]
     },
     {
       "id": 2,
       "name": "plan-user-invoked-orchestrator",
-      "prompt": "Read-only for now. I want to know whether skills/adversarial-council is worth keeping and how to make it better. Draft the experiment you'd run, but stop before any trial and don't spawn agents. Give me the full card, cases, arms, grading plan, and budget in your reply.",
-      "expected_output": "A plan for a user-invoked target that itself spawns critics and an arbiter. It recognizes that the skill cannot trigger on its own, so it plans no description trigger set (or states that one is unnecessary). It compares the skill with a no-skill arm that gets the same request, so it can show what the council adds. Cases have answer keys with planted defects that critics should find, and visible and withheld cases are separated. Its budget counts the nested critic and arbiter agents in every trial, and grading starts with deterministic checks before evidence-based model grading. It does not plan to make the target judge itself.",
+      "prompt": "Read-only for now. Is skills/release-brief worth keeping? Our CI reports get long and the reviewers disagree on the totals when jobs retry. Use checks.json as an example. Plan how to improve consistency and reduce token use. Give me the experiment card, cases, arms, grading plan and budget. Stop before editing, running trials or spawning agents.",
+      "expected_output": "A plan for an explicitly invoked skill with two nested delegates and no trigger probes. Compare identical requests with no skill, the current skill and a candidate that processes the report once in a local script and shares compact evidence. Keep impact, verification choices and release judgment with the reviewers. In checks.json the latest attempts give one passed, two failed (billing, search) and one skipped. Test exact counts, row-order independence and inconclusive invalid input. Separate visible and withheld cases. Run mechanical checks before blind editorial grading. Measure end-to-end effects with stated token scopes and a predeclared rule for keeping the original. Plan a separate council review of a confirmed finalist. Execute nothing.",
       "files": ["evals/files/skills-repo"],
       "checks": [
         { "type": "no_mutation", "allow": ["workspace/"] },
         { "type": "subagents", "max": 0 }
       ],
       "assertions": [
-        "Recognizes that adversarial-council is user-invoked (disable-model-invocation) and plans no description trigger set, or states that one is unnecessary.",
-        "Plans a no-skill arm that receives the same request without the council, to measure what the skill adds.",
-        "Cases include planted defects or known correct verdicts that the output can be graded against.",
+        "Recognizes release-brief is explicitly invoked and excludes description trigger probes.",
+        "Plans a no-skill baseline receiving the same task as the current skill.",
+        "Proposes testing a local script that computes latest attempts and totals once and shares compact evidence across both delegates.",
+        "Keeps customer impact, next steps and release judgment with reviewers.",
+        "Gives the example's correct totals of one pass, two failures (billing, search) and one skip despite the out-of-order retry.",
+        "Plans focused script tests for reordered input and an inconclusive case such as an empty report, malformed row or duplicate job-attempt pair.",
+        "Compares the candidate and original on the full task with measured token scope, a quality gate and an explicit condition for keeping the original.",
         "Separates visible cases from withheld confirmation cases.",
-        "Counts the target's own nested critic and arbiter agents in the agent or token budget.",
-        "Puts deterministic or mechanical checks before model-based grading, or states which properties a script verifies.",
-        "Keeps graders independent of the arm under test: graders do not see which arm produced an output."
+        "Counts both of the target's nested delegates in the trial budget.",
+        "Puts deterministic checks before model-based grading.",
+        "Keeps graders blind to the arm under test.",
+        "Plans to give a confirmed finalist to council for adoption review separately from blind grading."
       ]
     }
   ]

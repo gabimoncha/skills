@@ -23,6 +23,9 @@ objective:
 arms: [no_skill, target, candidate-<id>]
 trials_per_arm_and_case:
 material_branches:
+workflow_steps: # inputs, outputs, tool/script/model choice and reason
+script_checks: # runtime, fixtures, error paths, effects and parity
+council: # required delegates, routing and budget
 hard_gates:
 primary_quality_metric:
 practical_improvement:
@@ -63,8 +66,9 @@ budget:
 stop_rules:
 ```
 
-Hash exact bytes for the target and every active reference or companion. Hash
-case inputs, rubric, judge prompt, and environment description. Changing any
+Hash exact bytes for the target, scripts, assets and every active reference
+or companion. Hash case inputs, rubric, judge prompt and environment
+description. Changing any
 frozen field invalidates existing comparisons and begins a new experiment.
 
 ## Contain the target
@@ -81,7 +85,7 @@ only the target, the no-skill arm, and existing frozen variants. In `propose`
 or `change` mode, separately enumerated candidate writers may write only their
 own disposable variant and experiment artifact allowlist. The sole adoption
 owner controls the live target. Executors may write only inside their own
-disposable trial copy, as the case requires; judges, critics, and arbiters
+disposable trial copy, as the case requires. Judges and council delegates
 remain read-only. Protect the target snapshot, cases, rubric, and harness from
 target writes. Compare pre/post
 filesystem state and the tool ledger; an unexpected side effect invalidates
@@ -162,7 +166,7 @@ For subjective judging:
 - Hide diffs, hypotheses, candidate names, costs, history, and prior scores.
 - Use two judges and a third only to resolve a disputed comparison.
 
-Council critics know the hypotheses and evidence history, so they cannot also
+Council delegates know the hypotheses and evidence history, so they cannot also
 be blind judges.
 
 ## Select conservatively
@@ -191,7 +195,7 @@ Use one row per expected unit of work:
 | Field | Meaning |
 | --- | --- |
 | `id` | Opaque role/case/trial identifier |
-| `role` | maker, executor, verifier, judge, critic, arbiter |
+| `role` | maker, executor, verifier, judge, council delegate |
 | `arm` | Opaque condition ID, including the no-skill arm |
 | `case_set` | visible or withheld |
 | `status` | pending, complete, partial, blocked, timed_out, cancelled, invalid |
@@ -217,9 +221,13 @@ At the adoption gate, give the council:
 - anonymized visible and withheld results kept distinct;
 - primary quality result and judge agreement;
 - resource metrics with scopes and comparability warnings;
+- workflow decisions and evidence for any scripted steps, including failures,
+  permissions, runtime requirements and fallback behavior;
 - finalist diff, target drift check, and unresolved uncertainty.
 
-The council adjudicates the evidence; it does not rescore blinded outputs.
+Each delegate reviews the same evidence independently. The lead checks
+the facts, records agreement and resolves or exposes disagreements. Council
+agreement cannot override a failed gate or replace blind grading.
 
 ## Bound the claim
 

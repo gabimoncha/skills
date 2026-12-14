@@ -1,0 +1,7 @@
+interface:
+  display_name: "Council"
+  short_description: "Compare independent advice and explain disagreements"
+  default_prompt: "Use $council to give the same question to independent delegates and report consensus, differences and your recommendation."
+
+policy:
+  allow_implicit_invocation: true

@@ -12,7 +12,7 @@
       "description": "Cross-project skills recommended for global installation.",
       "strict": false,
       "skills": [
-        "./skills/essentials/adversarial-council",
+        "./skills/essentials/council",
         "./skills/essentials/diagnose",
         "./skills/essentials/explore-subagents",
         "./skills/essentials/optimize-skill"

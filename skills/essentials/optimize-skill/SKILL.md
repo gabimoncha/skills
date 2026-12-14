@@ -1,6 +1,6 @@
 ---
 name: optimize-skill
-description: Evaluate and improve one target skill through bounded, controlled experiments.
+description: Improve a skill by testing workflow, script and instruction changes against a baseline.
 disable-model-invocation: true
 ---
 
@@ -27,19 +27,28 @@ target frozen until one candidate earns adoption.
 3. Classify the target as output-only, local-mutating, external-effecting, or
    unsafe, and contain it as the protocol requires. Stop when safe isolation is
    unavailable.
-4. Resolve `adversarial-council` from a user-supplied exact path or
-   `../adversarial-council/SKILL.md` relative to this file. Verify its
-   frontmatter name, then read its complete `SKILL.md` and
-   `references/companion-skills.md`. Stop before delegation if the exact
-   contract is unavailable. Use the active model-routing policy when present.
+4. Resolve [council](../council/SKILL.md) beside this skill or at the user's
+   specified path. Verify its frontmatter name and read it before convening
+   delegates. If missing, report the gap. Local analysis can continue, but
+   adoption requires the council.
 5. Read [Experiment Protocol](references/experiment-protocol.md) and
    [Eval Suite](references/eval-suite.md).
 
-Completion criterion: authority, target bundle, invocation path, isolation,
-council contract, and the sole write owner are explicit; the live target has
-not changed.
+Record authority, target bundle, invocation path, isolation, council
+availability and the sole write owner. Leave the live target unchanged.
 
-## 2. Build the eval suite
+## 2. Find repeatable work and build the eval suite
+
+Map the target's steps from inputs to outputs. For each repeated step decide
+whether to reuse an existing tool, move it into a bundled script, or keep it
+with the model. Record why. Look for large inputs copied into context,
+repeated tool sequences, hand calculations, template filling and validation.
+Keep interpretation, choices and approvals with the model or user.
+
+When a step has stable inputs and a checkable result, use
+[Script candidates](references/script-candidates.md) to plan its extraction
+and tests. Include the same task with malformed or missing input and a case
+where automation should abstain. A short skill can still waste work.
 
 Reuse the target's `evals/evals.json` and, for a model-invoked target,
 `evals/trigger-evals.json`. Create or extend them until every material branch
@@ -61,9 +70,9 @@ has a case.
 
 Pilot outputs calibrate the suite; they are never experiment evidence.
 
-Completion criterion: every material branch has a case with an answer key,
-checks, and assertions; the split exists; every pilot transcript is read; no
-known-broken task remains.
+Finish with an explicit script decision, a case with an answer key, checks
+and assertions for every material branch, a frozen split and no unread
+pilot transcripts or known-broken tasks.
 
 ## 3. Freeze the experiment
 
@@ -103,10 +112,11 @@ occurred.
 
 For each round:
 
-1. Derive one falsifiable hypothesis from failed assertions, transcripts, and
-   owner feedback. Fix the general cause rather than the case; prefer
-   sharpening or removing instructions over adding rules. One maker may change
-   only its isolated candidate; never edit the live target or harness.
+1. Revisit the step map using visible transcripts, failures and owner feedback.
+   Test one falsifiable hypothesis. For repeated mechanical work, try a tool
+   or script before rewriting prose. For ambiguity, sharpen the instruction.
+   One maker changes only the isolated candidate. Test any helper on fixtures
+   and through a disposable install before spending trials on it.
 2. Compare the target with one candidate at a time, with fresh paired trials
    per arm and case. No executor sees both arms, the opposing output, or the
    hypothesis.
@@ -147,17 +157,18 @@ candidate needs fresh withheld cases.
 Completion criterion: confirmation is complete with zero hard failures and no
 missing required evidence, or adoption is blocked explicitly.
 
-## 7. Arbitrate and adopt
+## 7. Convene the council and decide
 
-When a finalist reaches the adoption gate, give the resolved
-`adversarial-council` the protocol's council packet, normally with three
-non-overlapping critics and a fresh arbiter. If no finalist survives, skip the
-adoption council and report the target. Convene an initial council only when
-target risk, objective, or rubric is materially ambiguous; never convene one
-for every trial.
+For a confirmed finalist, run `council` once. Give each independent delegate
+the same [packet](references/experiment-protocol.md#prepare-the-council-packet)
+and ask whether the evidence justifies adoption under the frozen rules.
+Keep delegates separate from the blind graders. Verify their claims and
+report consensus, differences and any decisions for the owner. Missing
+required reports, an incomplete council, unresolved material objections or
+failed gates keep the target. Skip the council if no finalist survives.
 
-Apply lead judgment, recheck the live target hash and dirty state, and reject
-overreach. Only the outer write owner may apply the minimal winning diff. Adopt
+Recheck the live target hash and dirty state. Only the outer write owner may
+apply the minimal winning diff, including helpers and their tests. Adopt
 when the original mutation contract authorizes it; otherwise return the patch
 and request authorization. Rerun target and repository validation afterward.
 
@@ -170,7 +181,9 @@ Lead with `adopt | keep target | cut or merge | inconclusive | blocked`.
 Include the frozen card, hashes, ledger, hard gates, the target's value over
 no skill, trigger rates, visible and withheld results, judge ties or
 disagreement, token and timing scopes, budget used, invalid or missing work,
-exact mutations, and remaining uncertainty.
+exact mutations, and remaining uncertainty. Say what moved into scripts,
+what stayed with the model and why. Report measured changes in tool output,
+correctness, tokens and time separately. File size alone cannot prove savings.
 
 Record the owner's feedback as input to the next experiment. Keep the suite in the target's `evals/`
 directory so later edits rerun it as regression evidence: the adoption owner

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCHEMA_VERSION = "codex-rollout-metrics/v1";
@@ -612,11 +611,8 @@ export async function runCli(
   }
 }
 
-const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
-
-if (isMain) {
+// Linked installs have a different argv path. Keep the fallback for older Node.
+if (import.meta.main ?? (process.argv[1] === fileURLToPath(import.meta.url))) {
   runCli(process.argv.slice(2))
     .then((code) => {
       process.exitCode = code;

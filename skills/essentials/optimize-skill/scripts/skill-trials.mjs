@@ -289,7 +289,7 @@ async function attempt(label, once) {
 }
 
 async function pool(items, limit, worker) {
-  const results = new Array(items.length);
+  const results = [];
   let next = 0;
   const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (next < items.length) {
@@ -301,7 +301,7 @@ async function pool(items, limit, worker) {
   return results;
 }
 
-async function prepareWorkspace({ evalsDir, files, skillDir, companions = [], harness = "claude" }) {
+export async function prepareWorkspace({ evalsDir, files, skillDir, companions = [], harness = "claude" }) {
   const root = await mkdtemp(path.join(os.tmpdir(), "skill-trial-"));
   for (const file of files ?? []) {
     const source = path.resolve(evalsDir, "..", file);
@@ -318,7 +318,10 @@ async function prepareWorkspace({ evalsDir, files, skillDir, companions = [], ha
   if (skillDir) {
     skillName = await readSkillName(skillDir);
     const skillsRoot = harness === "codex" ? path.join(root, ".agents", "skills") : path.join(root, ".claude", "skills");
-    for (const dir of [skillDir, ...companions]) {
+    for (const installed of [skillDir, ...companions]) {
+      // Copy the contents of linked installs so trials cannot edit the live
+      // skill through a directory link or see its excluded evals.
+      const dir = await realpath(installed);
       await cp(dir, path.join(skillsRoot, await readSkillName(dir)), {
         recursive: true,
         filter: (source) => !path.relative(dir, source).split(path.sep).includes("evals"),
@@ -335,7 +338,7 @@ export async function readSkillName(skillDir) {
   return name;
 }
 
-function claudeArgs({ prompt, model, effort, maxTurns }) {
+function claudeArgs({ prompt, model, effort, maxTurns = undefined }) {
   const args = [
     "-p",
     prompt,
@@ -977,7 +980,8 @@ export async function main(argv) {
   return command(options);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Linked installs have a different argv path. Keep the fallback for older Node.
+if (import.meta.main ?? (process.argv[1] === fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (error) => {

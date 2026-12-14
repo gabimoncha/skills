@@ -1,0 +1,7 @@
+[
+  { "job": "search", "attempt": 1, "status": "failed" },
+  { "job": "checkout", "attempt": 2, "status": "passed" },
+  { "job": "checkout", "attempt": 1, "status": "failed" },
+  { "job": "billing", "attempt": 1, "status": "failed" },
+  { "job": "docs", "attempt": 1, "status": "skipped" }
+]

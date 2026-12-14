@@ -17,6 +17,13 @@ Add `--global` to make the selected skills available across projects:
 npx skills@latest add gabimoncha/skills --global
 ```
 
+When selecting `optimize-skill` individually, include `council` for the
+independent review before adopting a change.
+
+```sh
+npx skills@latest add gabimoncha/skills --skill optimize-skill council
+```
+
 ## Collections
 
 | Collection | Purpose |

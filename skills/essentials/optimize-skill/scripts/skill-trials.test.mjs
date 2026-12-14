@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync, lstatSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   checkCitations,
@@ -9,11 +13,39 @@ import {
   parseArgs,
   parseCodexEvents,
   parseTranscript,
+  prepareWorkspace,
   skillInvoked,
   summarize,
   tokenTotal,
   validateJudgment,
 } from "./skill-trials.mjs";
+
+test("linked skill and council are isolated copies in the skill arm only", async () => {
+  const installed = mkdtempSync(join(tmpdir(), "trial-install-"));
+  const roots = [];
+  try {
+    for (const name of ["optimize-skill", "council"]) {
+      symlinkSync(fileURLToPath(new URL("../../" + name, import.meta.url)), join(installed, name), "dir");
+    }
+    const options = {
+      evalsDir: join(installed, "optimize-skill/evals"),
+      files: ["evals/files/skills-repo"],
+      companions: [join(installed, "council")],
+    };
+    for (const skillDir of [join(installed, "optimize-skill"), undefined]) {
+      const { root } = await prepareWorkspace({ ...options, skillDir });
+      roots.push(root);
+      for (const name of ["optimize-skill", "council"]) {
+        const copy = join(root, ".claude/skills", name);
+        assert.equal(existsSync(join(copy, "SKILL.md")), Boolean(skillDir));
+        if (skillDir) assert.ok(lstatSync(copy).isDirectory());
+        assert.equal(existsSync(join(copy, "evals")), false);
+      }
+    }
+  } finally {
+    for (const dir of [installed, ...roots]) rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 function jsonl(records) {
   return records.map((record) => JSON.stringify(record)).join("\n");

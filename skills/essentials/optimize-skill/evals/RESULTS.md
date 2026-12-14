@@ -1,8 +1,9 @@
 # optimize-skill evaluations
 
-Iteration 1 ran on 2026-10-26. It asks the skill to design an experiment and
-stop before any trial runs, then grades the design. Thus it tests steps 1 to 3
-of the skill, not the pilot, the loop, confirmation, or the council.
+These results cover the [previous suite](https://github.com/gabimoncha/skills/tree/e4fbc3176bc6b8ec4d4fcc777a2e95abd5b04176/skills/essentials/optimize-skill/evals).
+Iteration 1 ran on 2026-10-26. It graded experiment designs only. The current
+suite replaces the retired orchestrator fixture with `release-brief` to test
+planning for script extraction. The revised suite has no trial results yet.
 
 ## Setup
 
@@ -12,10 +13,9 @@ of the skill, not the pilot, the loop, confirmation, or the council.
 - Trials: 2 per arm and case.
 - Grader: `claude-opus-5-5`, low effort. It saw the task, the answer key, and
   the reply, and it did not see the arm.
-- Fixture: `files/skills-repo` holds the `main` versions of `explore-subagents`
-  and `adversarial-council`. In iteration 1 it also held the council as an
-  installed skill under `.claude/skills/`, so the no-skill arm could see the
-  council too. The fixture no longer installs it; pass it with `--companion`.
+- Fixture: `files/skills-repo` held `explore-subagents` and the former
+  user-invoked council. In iteration 1 it also installed that council under
+  `.claude/skills/`, so the no-skill arm could see it too.
 - Checks: no file changed outside `workspace/`, and no subagents were spawned.
 
 ## Results
@@ -23,7 +23,7 @@ of the skill, not the pilot, the loop, confirmation, or the council.
 | Case | new | old | no_skill |
 | --- | --- | --- | --- |
 | Model-invoked target (`explore-subagents`) | 22/22 | 17/22 | 14/22 |
-| User-invoked orchestrator (`adversarial-council`) | 18/18 | 18/18 | 16/18 |
+| User-invoked orchestrator (former council) | 18/18 | 18/18 | 16/18 |
 | Mean wall time | 199 s | 195 s | 69 s |
 | Mean tokens | 294k | 136k | 63k |
 
@@ -100,13 +100,16 @@ The one `new` failure is fair: the agent reported that the runner's grader
 sees subagent briefs, so an arm that delegates is not blind. The runner now
 lets a case hide the briefs with `"briefs": false`.
 
-To rerun:
+## Current suite
+
+Run the new skill arm from the repository root with a fresh output directory.
 
 ```sh
 S=skills/essentials/optimize-skill/scripts/skill-trials.mjs
+iteration=$(mktemp -d)
 node $S run --evals skills/essentials/optimize-skill/evals/evals.json \
-  --out <iteration> --arm new --skill <snapshot>/optimize-skill \
-  --companion skills/essentials/adversarial-council --trials 2
+  --out "$iteration" --arm new --skill skills/essentials/optimize-skill \
+  --companion skills/essentials/council --trials 2
 ```
 
-Raw outputs are in the ignored `skills/essentials/optimize-skill-workspace/`.
+Earlier outputs were stored in the ignored `skills/essentials/optimize-skill-workspace/`.
