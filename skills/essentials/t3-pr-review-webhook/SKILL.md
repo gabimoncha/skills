@@ -64,7 +64,7 @@ one message. Skip a question that the user already answered.
    new pushes, a merge, or a close. Offer 15 minutes, 1 hour, and 4 hours, or
    another value of at least 1 minute. A new push gets its review on the next
    check.
-4. **Review model.** Default: `gpt-6.1-sol` on a Codex provider, with
+4. **Review model.** Default: `gpt-6.3-astra` on a Codex provider, with
    `reasoningEffort` `high`. Offer the other models from
    `orchestrator_capabilities`.
 5. Only if review tasks exist: **add** a new task beside them, **replace**
