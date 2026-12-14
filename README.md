@@ -46,6 +46,21 @@ installer group.
 
 ## Develop
 
+To use the selected skills directly from a clone, run these commands once
+from the checkout you want to keep. If dotfiles manages your global skill
+folders, apply dotfiles first.
+
+```sh
+mise run link --dry-run
+mise run link
+```
+
+[The selection](scripts/link.mjs) includes internal skills. The task creates
+links in `~/.agents/skills` and `~/.claude/skills`. It stops before writing
+if a name is taken. Remove conflicting installs with their original installer.
+Edits and pulls reach both agents through the links. Start a fresh session to
+reload skill descriptions. Rerun the task to add newly selected skills.
+
 `mise.toml` pins Node.js to `26.13.1` for the `.mjs` tools. Run the tests with
 Bun:
 
