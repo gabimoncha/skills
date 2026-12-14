@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show me</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--foreground, CanvasText);
+  font: 14px/1.5 var(--font-sans, system-ui);
+  overflow-wrap: anywhere;
+  --edge: var(--border, color-mix(in srgb, CanvasText 18%, transparent));
+  --quiet: var(--muted-foreground, color-mix(in srgb, CanvasText 72%, Canvas));
+  --round: var(--radius, 8px);
+  --green: var(--success, light-dark(#087646, #6addac));
+  --red: var(--destructive, light-dark(#b32936, #ff959c));
+}
+:root.standalone { color-scheme: light dark; padding: 12px }
+header, nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px }
+button, select {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  font: inherit;
+  color: inherit;
+  background: var(--card, Canvas);
+  cursor: pointer;
+}
+button:enabled:hover, summary:hover { background: var(--secondary, color-mix(in srgb, CanvasText 6%, transparent)) }
+button:disabled { opacity: .45; cursor: default }
+select { min-width: 0; flex: 1; font-weight: 550; text-overflow: ellipsis }
+nav { font-size: 13px }
+output { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--quiet) }
+header span, .patch, .label { font-family: var(--font-mono, monospace) }
+header span, .sign { font-weight: 650 }
+.add { --tone: var(--green) }
+.remove { --tone: var(--red) }
+.add, .remove { color: color-mix(in srgb, var(--tone) 49%, var(--foreground, CanvasText)) }
+.patch {
+  max-height: 440px;
+  overflow: auto;
+  border-block: 1px solid var(--edge);
+  font-size: 12px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.hunk { color: var(--quiet); font-size: 11px; padding: 6px 8px; background: var(--muted, transparent) }
+.line {
+  display: grid;
+  grid-template-columns: repeat(2, var(--digits)) 3ch minmax(0, 1fr);
+  padding: 3px 6px 3px 0;
+  white-space: pre-wrap;
+}
+.line.add, .line.remove { background: color-mix(in srgb, var(--tone) 10%, transparent) }
+.line.current { box-shadow: inset 3px 0 var(--tone) }
+.num, .sign { user-select: none; text-align: center }
+.num { color: var(--quiet); text-align: right; font-size: 11px }
+summary, .leaf { padding: 6px 0 }
+summary { cursor: pointer }
+summary::marker { color: var(--info, currentColor) }
+.label { font-size: 13px; font-weight: 550 }
+.note { color: var(--quiet); margin-left: 10px; font-size: 13px }
+.children { border-left: 1px solid var(--edge); margin-left: 5px; padding-left: 16px }
+.leaf::before { content: "─ "; color: var(--quiet) }
+.peers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 10px }
+.group, .shared { padding: 16px; border-radius: var(--round); text-align: center }
+.group {
+  background: color-mix(in srgb, var(--category) 9%, transparent);
+  border-top: 3px solid var(--category);
+  position: relative;
+  margin-bottom: 14px;
+}
+.group::after { content: ""; position: absolute; top: 100%; left: 50%; height: 24px; border-left: 1px solid var(--quiet) }
+.wrapped .group { margin-bottom: 0 }
+.wrapped .group::after { display: none }
+.group div { margin-top: 8px; padding: 4px; background: var(--card, Canvas); border-radius: var(--round) }
+.shared { margin-top: 10px; background: var(--secondary, color-mix(in srgb, CanvasText 8%, transparent)); font-weight: 600 }
+@media (max-width: 480px) {
+  nav, header { font-size: 12px; gap: 6px }
+  button, select { min-height: 40px; padding: 4px 8px }
+  .line { grid-template-columns: repeat(2, var(--digits)) 2ch minmax(0, 1fr) }
+  .note { display: block; margin-left: 16px }
+  .children { padding-left: 10px }
+}
+</style>
+</head>
+<body>
+<main></main>
+<script type="application/json" id="data"><!--payload--></script>
+<script>
+const root = document.documentElement;
+if (!getComputedStyle(root).getPropertyValue("--foreground")) root.classList.add("standalone");
+const main = document.querySelector("main");
+const data = JSON.parse(document.getElementById("data").textContent);
+
+function element(tag, className = "", text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function diff(files) {
+  const header = element("header");
+  const select = element("select");
+  select.setAttribute("aria-label", "File to review");
+  files.forEach(({ name }, index) => select.add(new Option(name, index)));
+  const added = element("span", "add");
+  const removed = element("span", "remove");
+  header.append(select, added, removed);
+
+  const nav = element("nav");
+  const count = element("output");
+  const prev = element("button", "", "↑");
+  const next = element("button", "", "↓");
+  prev.setAttribute("aria-label", "Previous change");
+  next.setAttribute("aria-label", "Next change");
+  nav.append(element("span", "remove", "− Before"), element("span", "add", "+ After"), count, prev, next);
+  const patch = element("div", "patch");
+  patch.tabIndex = 0;
+  main.append(header, nav, patch);
+
+  let changes, index;
+  function jump(to) {
+    changes[index]?.classList.remove("current");
+    index = (to + changes.length) % changes.length;
+    const target = changes[index];
+    target.classList.add("current");
+    const top = patch.scrollTop + target.getBoundingClientRect().top - patch.getBoundingClientRect().top;
+    patch.scrollTop = top < 100 ? 0 : top - 40;
+    count.textContent = "Change " + (index + 1) + " / " + changes.length;
+  }
+
+  function show() {
+    patch.replaceChildren();
+    changes = [];
+    index = 0;
+    let before, after, changing = false;
+    let plus = 0, minus = 0, digits = 2;
+    for (const line of files[select.selectedIndex].patch.split(/\r?\n/)) {
+      const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      if (match) {
+        before = Number(match[1]);
+        after = Number(match[2]);
+        changing = false;
+        patch.append(element("div", "hunk", line));
+        continue;
+      }
+      if (before === undefined || !line) continue;
+      if (line.startsWith("\\")) {
+        patch.append(element("div", "hunk", line));
+        continue;
+      }
+      const sign = line[0];
+      if (!" +-".includes(sign)) continue;
+      const add = sign === "+", remove = sign === "-";
+      if (add) plus++;
+      if (remove) minus++;
+      digits = Math.max(digits, String(before).length, String(after).length);
+      const row = element("div", add ? "line add" : remove ? "line remove" : "line");
+      row.append(element("span", "num", add ? "" : before++),
+                 element("span", "num", remove ? "" : after++),
+                 element("span", "sign", sign), element("span", "", line.slice(1)));
+      patch.append(row);
+      if (!changing && (add || remove)) changes.push(row);
+      changing = add || remove;
+    }
+    patch.style.setProperty("--digits", (digits + 1.5) + "ch");
+    patch.scrollTop = 0;
+    added.textContent = "+" + plus;
+    removed.textContent = "−" + minus;
+    next.disabled = prev.disabled = changes.length < 2;
+    if (changes.length) jump(0);
+    else count.textContent = "No line changes";
+    if (!patch.childElementCount) patch.append(element("div", "hunk", "No unified diff hunks"));
+  }
+  prev.onclick = () => jump(index - 1);
+  next.onclick = () => jump(index + 1);
+  select.onchange = show;
+  show();
+}
+
+function tree(nodes, depth = 0) {
+  const list = element("div", depth ? "children" : "tree");
+  for (const node of nodes) {
+    const branch = node.children?.length;
+    const label = element(branch ? "summary" : "div", branch ? "" : "leaf");
+    label.append(element("span", "label", node.label));
+    if (node.note) label.append(element("span", "note", node.note));
+    if (branch) {
+      const details = element("details");
+      details.open = node.open ?? depth === 0;
+      details.append(label, tree(node.children, depth + 1));
+      list.append(details);
+    } else list.append(label);
+  }
+  return list;
+}
+
+function topology(groups, shared) {
+  const peers = element("div", "peers");
+  groups.forEach(({ label, items }, index) => {
+    const group = element("div", "group");
+    group.style.setProperty("--category", "var(--chart-" + (index % 6 + 1) + ", hsl(" + (205 + index * 75) + " 60% 52%))");
+    group.append(element("strong", "", label));
+    for (const item of items) group.append(element("div", "", item));
+    peers.append(group);
+  });
+  main.append(peers, element("div", "shared", shared));
+  new ResizeObserver(() => {
+    peers.classList.toggle("wrapped", peers.firstElementChild.offsetTop !== peers.lastElementChild.offsetTop);
+  }).observe(peers);
+}
+
+switch (data.view) {
+  case "diff": diff(data.files); break;
+  case "tree": main.append(tree(data.nodes)); break;
+  case "topology": topology(data.groups, data.shared); break;
+  default: throw new Error("Expected diff, tree or topology");
+}
+</script>
+</body>
+</html>
