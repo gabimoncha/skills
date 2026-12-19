@@ -1,6 +1,2 @@
 [tools]
 node = "26.13.1"
-
-[tasks.link]
-description = "Link selected skills from this checkout for Codex and Claude Code"
-run = "bun scripts/link.mjs"
