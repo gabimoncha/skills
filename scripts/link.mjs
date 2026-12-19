@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const selected = [
+  "essentials/catch-up",
   "essentials/council",
   "essentials/github-writing",
   "essentials/optimize-skill",

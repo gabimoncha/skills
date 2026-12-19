@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const names = ["audit-website-copy", "council", "github-writing", "optimize-skill", "pr",
+const names = ["audit-website-copy", "catch-up", "council", "github-writing", "optimize-skill", "pr",
   "project-setup", "show-me", "t3-pr-review-webhook"];
 
 function fixture(run) {
@@ -76,7 +76,7 @@ test("additional skill directories share the selection's dry run and conflict ch
   }
   const dry = link(...args, "--dry-run");
   expect(dry.status).toBe(0);
-  expect(dry.stdout).toContain("20 links planned");
+  expect(dry.stdout).toContain("22 links planned");
   expect(() => readdirSync(agent)).toThrow();
   mkdirSync(join(claude, "other"), { recursive: true });
   expect(link(...args).status).toBe(1);
