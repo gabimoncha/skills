@@ -59,4 +59,6 @@ bun run test
 
 Third-party material keeps its own license: see `skills/essentials/show-me/`
 (`LICENSE.txt`, `NOTICE.md`) and `skills/essentials/pr/` (`CREDITS.md`,
-`licenses/mattpocock-LICENSE`).
+`licenses/mattpocock-LICENSE`). The Repository Skills in `.agents/skills/`
+are copies from `mattpocock/skills` (see `skills-lock.json`) and stay under
+its MIT license, in `skills/essentials/pr/licenses/mattpocock-LICENSE`.

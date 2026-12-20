@@ -86,3 +86,19 @@ is furnished to do so, subject to the following conditions:
    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
    OR THE USE OR OTHER DEALINGS IN THE WORK.
+
+------------------------------------------------------------------------
+
+Third-party material
+
+The license above covers the files that gabimoncha wrote for this
+repository. Third-party material in this repository keeps its original
+license and is not relicensed:
+
+- skills/essentials/show-me/ is adapted from humanlayer/skills under the
+  MIT license in skills/essentials/show-me/LICENSE.txt (see NOTICE.md).
+- skills/essentials/pr/ derives from mattpocock/skills under the MIT
+  license in skills/essentials/pr/licenses/mattpocock-LICENSE (see
+  CREDITS.md).
+- The Repository Skills in .agents/skills/ are copies from
+  mattpocock/skills (see skills-lock.json) under the same MIT license.
