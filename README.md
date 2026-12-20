@@ -55,4 +55,8 @@ bun run test
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)
+
+Third-party material keeps its own license: see `skills/essentials/show-me/`
+(`LICENSE.txt`, `NOTICE.md`) and `skills/essentials/pr/` (`CREDITS.md`,
+`licenses/mattpocock-LICENSE`).
