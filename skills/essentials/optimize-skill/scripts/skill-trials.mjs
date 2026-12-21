@@ -25,13 +25,13 @@ const USAGE = `Usage:
   skill-trials.mjs run --evals <evals.json> --out <iteration-dir> --arm <name>
       [--skill <skill-dir>] [--companion <skill-dir>]... [--trials 2] [--only <eval-name>]...
       [--set visible|withheld]
-      [--model claude-opus-5-5] [--effort medium] [--concurrency 3]
+      [--model opus] [--effort medium] [--concurrency 3]
       [--harness claude|codex] [--codex-home ~/.codex] [--timeout-minutes 15]
   skill-trials.mjs trigger --queries <trigger-evals.json> --out <dir>
       --skill <skill-dir> [--fixture <dir>] [--set visible|withheld] [--trials 3] [--max-turns 3]
-      [--model ...] [--effort ...] [--concurrency 4]
+      [--model opus] [--effort ...] [--concurrency 4]
   skill-trials.mjs grade --out <iteration-dir> [--evals <evals.json>]
-      [--model claude-opus-5-5] [--effort low] [--concurrency 3]
+      [--model opus] [--effort low] [--concurrency 3]
   skill-trials.mjs aggregate --out <iteration-dir>
 
 Each trial runs \`claude -p\` in a fresh temporary Git repository built from the
@@ -50,7 +50,13 @@ With --harness codex, each trial runs \`codex exec --json --ignore-user-config\`
 with HOME set to an empty temporary directory, so only Codex system skills and
 the trial's .agents/skills/<name>/ are visible. The skill is invoked as $<name>.
 The trial's rollouts are moved from CODEX_HOME/sessions into the run directory.
-Codex still loads CODEX_HOME/AGENTS.md in every arm.`;
+Codex still loads CODEX_HOME/AGENTS.md in every arm. Without --model, Codex uses
+its built-in default model, because --ignore-user-config skips config.toml.
+
+The Claude default \`opus\` is an alias for the latest Opus release. run.json,
+grading.json and trigger-results.json record the model ids that answered, and
+aggregate lists them per arm in benchmark.json, so check that matched arms
+resolved to the same model.`;
 
 const CITATION = /([\w./-]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/g;
 
@@ -97,6 +103,10 @@ export function checkCitations(citations, fileLines, min = 1) {
   };
 }
 
+// Claude labels some locally generated messages with a model such as <synthetic>.
+const realModel = (model) => typeof model === "string" && model !== "" && !model.startsWith("<");
+const answeringModels = (result) => Object.keys(result?.modelUsage ?? {}).filter(realModel).sort();
+
 export function parseTranscript(text) {
   const events = text
     .split("\n")
@@ -110,8 +120,14 @@ export function parseTranscript(text) {
     })
     .filter(Boolean);
   const toolUses = [];
+  // The init event names the requested model, which can fall back to another;
+  // assistant messages and the result's modelUsage name the models that answered.
+  const models = new Set();
   for (const event of events) {
+    if (event.type === "result") for (const model of answeringModels(event)) models.add(model);
     if (event.type !== "assistant") continue;
+    const model = event.message?.model;
+    if (realModel(model)) models.add(model);
     for (const block of event.message?.content ?? []) {
       if (block.type === "tool_use") {
         toolUses.push({ name: block.name, input: block.input, parent: event.parent_tool_use_id ?? null });
@@ -122,7 +138,7 @@ export function parseTranscript(text) {
   const errors = results
     .filter((event) => (event.is_error && event.subtype !== "error_max_turns") || event.api_error_status)
     .map((event) => event.api_error_status ?? event.result ?? "error");
-  return { toolUses, result: results.at(-1) ?? null, resultCount: results.length, errors };
+  return { toolUses, result: results.at(-1) ?? null, resultCount: results.length, errors, models: [...models].sort() };
 }
 
 // Decide a trigger probe from the root agent's first tool calls: a Skill call
@@ -367,6 +383,32 @@ function claudeArgs({ prompt, model, effort, maxTurns = undefined }) {
   return args;
 }
 
+// Codex has no model aliases. Without -m it uses its built-in default model,
+// because --ignore-user-config skips config.toml.
+export function codexArgs({ prompt, model, effort }) {
+  const args = ["exec", "--ignore-user-config", "--json", "-s", "workspace-write"];
+  if (model) args.push("-m", model);
+  if (effort) args.push("-c", `model_reasoning_effort="${effort}"`);
+  args.push(prompt);
+  return args;
+}
+
+// Every model a Codex rollout's turns ran on, read from turn_context lines
+// so a rollout that parseRolloutText rejects still reports its models.
+export function rolloutModels(text) {
+  const models = new Set();
+  for (const line of text.split("\n")) {
+    try {
+      const event = JSON.parse(line);
+      const model = event?.type === "turn_context" ? event.payload?.model : null;
+      if (typeof model === "string" && model) models.add(model);
+    } catch {
+      // Skip partial or non-JSON lines.
+    }
+  }
+  return [...models].sort();
+}
+
 export function parseCodexEvents(text) {
   const events = text
     .split("\n")
@@ -417,7 +459,7 @@ async function collectCodexRollouts({ codexHome, root, since, runDir }) {
     } catch {
       tokens = null;
     }
-    rollouts.push({ file: destination, subagent, agent_path: meta.agent_path ?? null, tokens });
+    rollouts.push({ file: destination, subagent, agent_path: meta.agent_path ?? null, tokens, models: rolloutModels(text) });
   }
   return rollouts;
 }
@@ -440,10 +482,7 @@ async function executeTrial({ root, prompt, options, runDir, attemptNumber }) {
   }
   const home = await mkdtemp(path.join(os.tmpdir(), "skill-home-"));
   const codexHome = options.codexHome ?? path.join(os.homedir(), ".codex");
-  const args = ["exec", "--ignore-user-config", "--json", "-s", "workspace-write", "-m", options.model];
-  if (options.effort) args.push("-c", `model_reasoning_effort="${options.effort}"`);
-  args.push(prompt);
-  const { code, stdout, stderr, timedOut } = await execute("codex", args, {
+  const { code, stdout, stderr, timedOut } = await execute("codex", codexArgs({ prompt, model: options.model, effort: options.effort }), {
     cwd: root,
     env: { ...process.env, HOME: home, CODEX_HOME: codexHome },
     stdoutFile: transcript,
@@ -474,10 +513,12 @@ async function executeTrial({ root, prompt, options, runDir, attemptNumber }) {
     toolUses: subagents.map((rollout) => ({
       name: "Agent",
       parent: null,
-      input: { subagent_type: rollout.agent_path, prompt: null },
+      input: { subagent_type: rollout.agent_path, model: rollout.models.join(", ") || null, prompt: null },
     })),
     tokens,
     subagentTokens: subagents.map((rollout) => rollout.tokens),
+    // Root and subagent models, like Claude's session-wide modelUsage.
+    models: [...new Set(rollouts.flatMap((rollout) => rollout.models))].sort(),
   };
 }
 
@@ -535,7 +576,9 @@ async function runTrial({ evalCase, arm, trial, options, evalsDir }) {
     skill_hash: options.skill ? await hashTree(options.skill) : null,
     suite_hash: options.suiteHash,
     harness: options.harness ?? "claude",
-    model: options.model,
+    model: options.model ?? null,
+    // Aliases such as `opus` and the Codex default move to newer releases; record what actually ran.
+    resolved_models: outcome.models ?? [],
     effort: options.effort ?? null,
     skill_invoked: skillName ? skillInvoked(toolUses, skillName) : false,
     changed_files: changed,
@@ -569,7 +612,7 @@ async function runTrial({ evalCase, arm, trial, options, evalsDir }) {
 
 async function commandRun(options) {
   if (!options.evals || !options.out || !options.arm) throw new Error(USAGE);
-  options.model ??= options.harness === "codex" ? "gpt-6.1-sol" : "claude-opus-5-5";
+  if (options.harness !== "codex") options.model ??= "opus";
   options.out = path.resolve(options.out);
   if (options.skill) options.skill = path.resolve(options.skill);
   options.companions = options.companions.map((dir) => path.resolve(dir));
@@ -605,7 +648,7 @@ async function commandRun(options) {
 
 async function commandTrigger(options) {
   if (!options.queries || !options.out || !options.skill) throw new Error(USAGE);
-  options.model ??= "claude-opus-5-5";
+  options.model ??= "opus";
   const out = path.resolve(options.out);
   const skillDir = path.resolve(options.skill);
   options.companions = options.companions.map((dir) => path.resolve(dir));
@@ -659,7 +702,7 @@ async function commandTrigger(options) {
     const triggered = skillInvoked(outcome.toolUses, outcome.skillName);
     const subagents = outcome.toolUses.filter((use) => use.parent === null && ["Agent", "Task"].includes(use.name)).length;
     console.error(`${label}: ${outcome.valid ? (triggered ? "triggered" : "not triggered") : "invalid"}`);
-    return { ...job, valid: outcome.valid, triggered, subagents, cost_usd: outcome.result?.total_cost_usd ?? null };
+    return { ...job, valid: outcome.valid, triggered, subagents, models: outcome.models ?? [], cost_usd: outcome.result?.total_cost_usd ?? null };
   });
   const byQuery = queries.map((query, index) => {
     const runs = results.filter((result) => result.index === index && result.valid);
@@ -678,6 +721,7 @@ async function commandTrigger(options) {
   const report = {
     skill: skillDir,
     model: options.model,
+    resolved_models: [...new Set(results.flatMap((result) => result.models))].sort(),
     effort: options.effort ?? null,
     trials,
     passed: byQuery.filter((query) => query.passed === true).length,
@@ -851,7 +895,7 @@ async function commandGrade(options) {
         "",
         "--no-session-persistence",
         "--model",
-        options.model ?? "claude-opus-5-5",
+        options.model ?? "opus",
         "--effort",
         options.effort ?? "low",
         "--json-schema",
@@ -891,7 +935,7 @@ async function commandGrade(options) {
         {
           assertion_results: results,
           feedback: judged.feedback,
-          grader: { model: options.model ?? "claude-opus-5-5", cost_usd: response.total_cost_usd ?? null },
+          grader: { model: options.model ?? "opus", resolved_models: answeringModels(response), cost_usd: response.total_cost_usd ?? null },
           run_hash: createHash("sha256").update(runText).digest("hex"),
           summary: { passed, failed: results.length - passed, total: results.length, pass_rate: Number((passed / results.length).toFixed(4)) },
         },
@@ -940,6 +984,8 @@ async function commandAggregate(options) {
       invalid_runs: armRuns.filter((run) => !run.run.valid).length,
       ungraded_valid_runs: armRuns.filter((run) => run.run.valid && !run.grading).length,
       retried_runs: armRuns.filter((run) => run.run.attempts > 1).length,
+      resolved_models: [...new Set(armRuns.flatMap((run) => run.run.resolved_models ?? []))].sort(),
+      grader_resolved_models: [...new Set(armRuns.flatMap((run) => run.grading?.grader?.resolved_models ?? []))].sort(),
     };
   }
   const plans = {};

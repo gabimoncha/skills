@@ -45,10 +45,11 @@ Ask together for any unanswered choices.
 3. Check for pushes, merges and closes every 15 minutes, 1 hour, 4 hours
    or a custom interval of at least 1 minute. New pushes get reviewed on
    the next check.
-4. Default to `gpt-6.3-astra` on Codex with `reasoningEffort: high`.
-   Offer alternatives from `orchestrator_capabilities`. Search for the chosen
-   model, verify its option IDs and values, and ask again if unavailable or
-   the provider lists constraints.
+4. Default to GPT Astra on Codex with `reasoningEffort: high`. Always use
+   the latest enabled model version: take the newest Astra model id that
+   `orchestrator_capabilities` lists for Codex. Offer alternatives from the
+   same catalog. Search for the chosen model, verify its option IDs and
+   values, and ask again if unavailable or the provider lists constraints.
 5. For existing tasks, add alongside them, replace selected tasks or stop.
    On stop, report existing tasks and end here.
 
@@ -67,13 +68,14 @@ as JSON on stdin with Bun or Node. Use real IDs from the checks above.
 ```json
 {
   "repo": "Example/Docs", "publish": "thread", "minutes": 15,
-  "provider": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "high"},
+  "provider": "codex", "model": "<model-id>", "options": {"reasoningEffort": "high"},
   "authors": {"only": ["docs[bot]"]}, "existing": [], "replace": []
 }
 ```
 
-- `provider` is the chosen `providerInstanceId`. Other `authors` shapes are
-  `"all"` and `{"except":["docs[bot]"]}` (12 exclusions max).
+- `provider` is the chosen `providerInstanceId` and `model` the exact model
+  id you verified in the catalog, never a name from memory. Other `authors`
+  shapes are `"all"` and `{"except":["docs[bot]"]}` (12 exclusions max).
 - Map every matching task to `{id: scheduledTaskId, filters: schedule.filters}`
   in `existing`. Put only user-selected replacement IDs in `replace`.
 - Stop on errors. For overlapping scopes name each conflicting task and

@@ -21,6 +21,7 @@ both rows apply.
 | Hard problems, prompts, agent rules and other high-impact decisions | Fable high | GPT Astra high | Gemini Neon high |
 
 In T3, resolve the models and effort settings from the provider catalog.
+Always use the latest enabled model version.
 Claude uses `effort`, Codex uses `reasoningEffort` and Antigravity uses
 `thought_level`. Report unavailable choices and use only permitted fallbacks.
 With fewer than two delegates, report an incomplete council.

@@ -132,6 +132,7 @@ test("extracts exact single-turn worker metrics without leaking raw content", ()
   assert.equal(result.status, "complete");
   assert.equal(result.provenance.rollout_input, 1);
   assert.equal(result.thread.source_kind, "thread_spawn");
+  assert.equal(result.turns[0].config.model, "gpt-test");
   assert.equal(result.turns[0].usage.total_tokens, 145097);
   assert.equal(result.turns[0].usage.cached_input_tokens, 137984);
   assert.equal(result.turns[0].usage.reasoning_output_tokens, 402);

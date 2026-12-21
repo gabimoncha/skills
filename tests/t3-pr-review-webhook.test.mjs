@@ -57,6 +57,10 @@ test("the documented input prepares the original run template", () => {
   const guide = readFileSync(new URL("SKILL.md", skill), "utf8");
   const input = JSON.parse(guide.match(/```json\n([\s\S]*?)\n```/)[1]);
   expect(Object.keys(input).sort()).toEqual(Object.keys(base).sort());
+  // The guide names no model version; the agent fills in the catalog's latest id.
+  expect(input.model).toBe("<model-id>");
+  reject(input, "Invalid review provider, model or options.");
+  input.model = "catalog-model";
   const task = build(input);
   expect(task.prompt).toContain(input.model);
   expect(task.prompt).toContain("## Wake rules");

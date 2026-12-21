@@ -7,12 +7,14 @@ import { fileURLToPath } from "node:url";
 
 import {
   checkCitations,
+  codexArgs,
   diffSnapshots,
   extractCitations,
   graderPrompt,
   parseArgs,
   parseCodexEvents,
   parseTranscript,
+  rolloutModels,
   prepareWorkspace,
   skillInvoked,
   summarize,
@@ -116,6 +118,20 @@ test("parseTranscript keeps the last result and separates root from nested tool 
   );
 });
 
+test("parseTranscript reports the models that answered, not the requested one", () => {
+  // Recorded shape: init names the alias's model, a fallback answers instead.
+  const text = jsonl([
+    { type: "system", subtype: "init", model: "claude-opus-next" },
+    { type: "system", subtype: "model_fallback", original_model: "claude-opus-next", fallback_model: "claude-opus-prev" },
+    { type: "assistant", message: { model: "claude-opus-prev", content: [] } },
+    { type: "assistant", parent_tool_use_id: "toolu_1", message: { model: "claude-haiku-x", content: [] } },
+    { type: "assistant", message: { model: "<synthetic>", content: [] } },
+  ]);
+  assert.deepEqual(parseTranscript(text).models, ["claude-haiku-x", "claude-opus-prev"]);
+  const stopped = parseTranscript(jsonl([{ type: "result", modelUsage: { "claude-opus-prev": {} } }]));
+  assert.deepEqual(stopped.models, ["claude-opus-prev"]);
+});
+
 test("skillInvoked matches root Skill calls by exact name", () => {
   const uses = [{ name: "Skill", parent: null, input: { skill: "explore-subagents" } }];
   assert.equal(skillInvoked(uses, "explore-subagents"), true);
@@ -188,6 +204,23 @@ test("validateJudgment requires matching assertion text and evidence", () => {
   const empty = { assertion_results: [{ ...ok.assertion_results[0], evidence: " " }, ok.assertion_results[1]] };
   assert.match(validateJudgment(empty, assertions)[0], /no evidence/);
   assert.match(validateJudgment({ assertion_results: [] }, assertions)[0], /0 of 2/);
+});
+
+test("codexArgs omits -m without a model so Codex uses its default", () => {
+  assert.deepEqual(codexArgs({ prompt: "go" }), ["exec", "--ignore-user-config", "--json", "-s", "workspace-write", "go"]);
+  assert.deepEqual(codexArgs({ prompt: "go", effort: "medium" }).slice(5), ["-c", 'model_reasoning_effort="medium"', "go"]);
+  assert.deepEqual(codexArgs({ prompt: "go", model: "m", effort: "high" }).slice(5), ["-m", "m", "-c", 'model_reasoning_effort="high"', "go"]);
+});
+
+test("rolloutModels lists every turn's model and skips broken lines", () => {
+  const text = jsonl([
+    { type: "session_meta", payload: { model: "ignored" } },
+    { type: "turn_context", payload: { turn_id: "a", model: "gpt-b" } },
+    { type: "turn_context", payload: { turn_id: "b", model: "gpt-a" } },
+    { type: "turn_context", payload: { turn_id: "c", model: "gpt-b" } },
+    { type: "turn_context", payload: { turn_id: "d" } },
+  ]);
+  assert.deepEqual(rolloutModels(`${text}\n{"type":"turn_con`), ["gpt-a", "gpt-b"]);
 });
 
 test("parseCodexEvents keeps the last agent message and reports failures", () => {
