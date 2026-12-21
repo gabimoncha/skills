@@ -1,17 +1,17 @@
 ---
 name: catch-up
-description: Trigger when the user says "catch up", "catch me up", "global catch-up", or "global round". Triages pending asks across workspaces or gets a stale coding thread back into flow.
+description: Trigger when the user says "catch up", "catch me up", "global catch-up", or "global round". Gets this thread back into flow by default, or runs a cross-workspace triage only when asked for a global catch-up/round.
 metadata:
   internal: true
 ---
 
 # Catch Up
 
-Pick one mode from context. Never close or comment on a teammate's PR, and never discard uncommitted user edits.
+Pick Mode B by default. Use Mode A **only** when the user explicitly says "global catch-up" or "global round". Never close or comment on a teammate's PR, and never discard uncommitted user edits.
 
 ## Mode A — Global catch-up
 
-Use when asked for "global catch-up" or "global round", or when invoked in a Coordinator or multi-repo root with no active PR branch. Stay read-only until the user approves actions.
+Use **only** when explicitly asked for "global catch-up" or "global round" (never on plain "catch up" or "catch me up", even in a Coordinator or multi-repo root). Stay read-only until the user approves actions.
 
 1. List active Coordinator threads and unsettled top-level threads (`t3_thread_list`, read recent messages via `t3_thread_read`).
 2. Return one short numbered triage list with no filler:
@@ -21,7 +21,10 @@ Use when asked for "global catch-up" or "global round", or when invoked in a Coo
 
 ## Mode B — Thread catch-up
 
-Use inside a single coding or PR thread to get back into flow in 15 seconds, or clear finished/obsolete work.
+Default for "catch up" or "catch me up" in **any** thread — stays strictly scoped to this thread and its own work.
+
+- **In a Coordinator thread:** check only this thread's open items, pending approvals/merges, and active Orchestrators reporting to this thread (do not sweep other workspaces or other Coordinators). Return a short numbered list of what's open/waiting here and the recommended next action.
+- **In a single coding or PR thread:** get back into flow in 15 seconds, or clear finished/obsolete work:
 
 1. **Verify live state:** fetch `origin` and check the default branch plus live PR, CI, and review status:
    - Is the PR already merged or closed?
