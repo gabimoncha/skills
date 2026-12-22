@@ -30,7 +30,7 @@ React Native, Expo, iOS and Android. Score by cold start, time to interactive (T
 | JS CPU in a release build | `react-native-release-profiler`, which writes a Hermes profile |
 | JS heap, renders, JS timeline | React Native DevTools: Memory, Profiler and Performance panels. Development builds only. |
 | Render count and duration in CI | Reassure. It runs components in Jest on Node, so it catches render regressions and says nothing about the device. |
-| JS bundle contents | Expo Atlas, or `source-map-explorer` on the Metro source map |
+| JS bundle contents | Expo Atlas, or `source-map-explorer` on the Metro bundle and source map. It needs the JS bundle, so export without Hermes bytecode. |
 
 ## Symptoms and fixes
 

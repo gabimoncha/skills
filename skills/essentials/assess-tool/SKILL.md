@@ -7,7 +7,7 @@ metadata:
 
 # Assess a tool
 
-Decide whether a tool earns its place in this application by using it on a real problem. A question about what a tool does needs only an answer.
+A question about what a tool does needs only an answer. An assessment proves the tool on a real problem in this application.
 
 The assessment includes a draft PR where the user's and repository's rules allow one. Merging, deploying, paid plans and new accounts stay the user's call.
 
@@ -21,7 +21,7 @@ With several tools, drop any that cannot do the job and say why. The rest compet
 
 ## 2. Trust check
 
-This comes before anything from the tool is installed, imported or run. A maintainer counts as trusted when the user says so or the project already ships their packages. Stars and downloads are not trust. For a trusted maintainer, confirm the exact package name, license and advisories, then go to step 3.
+This comes before anything from the tool is installed, imported or run. A maintainer counts as trusted only when the user says so. Stars, downloads and an existing dependency are not trust. For a trusted maintainer, confirm the exact package name, license, advisories and install scripts, then go to step 3.
 
 Read the **published artifact**, because it can differ from the repository. Fetch it into an empty temp folder in a way that runs none of its code:
 
@@ -58,13 +58,13 @@ If there is no such problem, that is the finding. Skip the proof of concept, gra
 
 ## 4. Build the proof of concept
 
-Solve that problem with the tool on a branch, replacing the old path for that one case so the diff shows the true cost. With several tools, give each its own branch from the same commit, with the same problem and checks. Open one draft PR for the best one and link the other branches, unless the user wants a PR for each.
+Solve that problem with the tool on a branch, replacing the old path for that one case so the diff shows the true cost. For a single tool, open the draft PR now. With several, give each its own local branch from the same commit, with the same problem and checks. Verify and grade all of them, then open one draft PR for the best one, unless the user wants a PR for each.
 
 The user or their global rules may assign the work, such as one provider's subagents for the implementation and another's for the review. Follow that, and give the reviewer the diff and the problem without your opinion. Otherwise do it yourself.
 
 Judge review feedback before acting on it. Fix what can happen in normal use. Push back, with the reason, on edge cases the application cannot reach and vulnerabilities with no path from real input.
 
-**Done when** the draft PR shows the problem solved, and each review finding is fixed or answered.
+**Done when** each branch shows the problem solved, and each review finding is fixed or answered.
 
 ## 5. Verify
 
@@ -74,14 +74,14 @@ Run the tests, typecheck and lint, then exercise the changed path in the running
 
 ## 6. Grade
 
-Grade A to F. Every grade cites something from the proof of concept.
+Grade A to F. Every grade cites something from the proof of concept, or from the docs and marked unproven where step 3 skipped it.
 
 | Criterion | What to look at |
 | --- | --- |
 | API nuance | Choices the work forced: options, modes, several ways to do one thing. More is worse, because agents do better with fewer choices. |
 | Typesafety | Mistakes the compiler caught, against casts, `any` and errors that waited until runtime. |
 | Testability | What the test needed: a plain call, a fake, or a network and a container. |
-| Cyclomatic complexity | Branches added and removed in the diff, counted. |
+| Cyclomatic complexity | Decision points added and removed in the diff, counted: `if`, loops, `case`, `catch`, ternaries, `&&` and `\|\|`. |
 | Docs quality | Questions the docs answered, against those that needed source code or trial and error. |
 | Deployment changes | New services, environment variables, secrets, build steps, migrations, runtime limits and cost. |
 

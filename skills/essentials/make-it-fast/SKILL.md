@@ -59,14 +59,16 @@ An item's share caps its gain: removing 20% of the time gives at most 1.25x. Use
 
 ### 5. Rank the structural changes
 
-List them with the predicted gain of each. Do the pre-approved ones first, biggest first, each through the loop below. Ask before anything else on the list, and before any migration, new timeout or retry. Ask once for the whole list and continue with loop fixes that need no approval.
+List them with the predicted gain of each. Do the pre-approved ones first, biggest first, each through the loop below.
+
+Everything else on the list needs the user's approval, and so does any migration, new timeout or retry. Run the loop fixes that need no approval first. Then ask once for all the rest, with the gain you now expect from each.
 
 ### 6. Loop
 
 1. Take the worst path and the biggest item in its trace. **Slow p50 means too much work. Fine p50 with bad p99 means waiting:** pools, locks, garbage collection.
 2. Write down the fix and the number you predict.
-3. Apply that one fix. Run the tests and the contract lock, also under load.
-4. Measure again. Keep the fix only if the gain is over 5% **and** above the noise floor, and nothing else got worse. Otherwise revert it.
+3. Apply that one fix. Run the tests and the contract lock, also under load where the target serves concurrent callers.
+4. Measure again. Keep the fix only if the gain is over 5% **and** above the noise floor, and nothing else got worse by more than the noise floor. Otherwise revert it.
 5. If the prediction was far off, go back to the trace.
 
 Choose fixes in this **order of attack**:
@@ -77,7 +79,7 @@ Choose fixes in this **order of attack**:
 4. **Do it once.** Cache it, keyed by everything that changes the answer, including the user.
 5. **Stop waiting.** Pools, warm-up, contention.
 
-Stop when the target is hit or everything left needs the user's decision.
+Stop when the target is hit, when no item left in the trace is big enough to pass step 4, or when everything left needs the user's decision.
 
 ### 7. Finish
 

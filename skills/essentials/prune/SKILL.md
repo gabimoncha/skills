@@ -7,13 +7,11 @@ metadata:
 
 # Prune
 
-Delete what is not pulling its weight and keep behavior identical. The result is a smaller codebase with proof that nothing else changed.
-
-Restyling, renaming and rewriting live code are outside a prune. When asked only for an audit, stop after step 2 and report the candidates.
+Behavior stays identical, including the errors on bad input. Restyling, renaming and rewriting live code are outside a prune. When asked only for an audit, stop after step 3 and report the proven cuts and the parked candidates.
 
 ## 1. Record the baseline
 
-Start from a clean tree. Before the first cut, run the tests, typecheck, lint and build. Save each result with the pass count and the names of any failures. Count files, lines, dependencies, flags and tests in the area.
+Leave edits that were there before you untouched, and out of your commits. Before the first cut, run the tests, typecheck, lint and build. Save each result with the pass count and the names of any failures. Count files, lines, dependencies, flags and tests in the area.
 
 - **Already red:** the saved failures become the baseline. Leave them unfixed and report them. After each cut the same checks may fail, for the same reason, and no others. Where a red check hides an area, treat that area as untested.
 - **No tests:** capture what the area does from outside, such as command output, HTTP responses, rendered pages and the public exports of the build. Compare against that capture after each cut. Where you cannot capture it, cut only what the compiler or bundler proves unreachable and park the rest.
@@ -22,9 +20,9 @@ Start from a clean tree. Before the first cut, run the tests, typecheck, lint an
 
 ## 2. Hunt every layer
 
-Cover all of them. Each cut exposes more, so start where the cascade starts:
+Each cut exposes more, so start where the cascade starts:
 
-1. **Finished feature flags:** always on or always off in every environment. Keep the live branch and delete the check, the dead branch and the flag's definition.
+1. **Finished feature flags:** always on or always off in every environment. Keep the live branch and delete the check, the dead branch and the flag's definition. If reading the flag also rejects bad input, such as an unknown environment, keep that rejection.
 2. **Dead code:** unreachable branches, unused exports, unused files, commented-out code.
 3. **Redundant logic:** wrappers that only forward, abstractions with one implementation, options no caller sets, checks an earlier check already guarantees.
 4. **Duplicate helpers:** keep one and move the callers. Compare edge cases first, such as empty input, rounding, time zones and errors. Helpers that differ there are not duplicates.
@@ -52,7 +50,7 @@ Dead-code tools and searches give candidates. A candidate becomes a cut after yo
 
 Make one kind of cut at a time, small enough to revert alone. Remove what belongs to it in the same cut: imports, types, fixtures, docs and config. Let the package manager update the lockfile.
 
-After each cut, run the affected checks and compare them with the baseline. If behavior changed, revert the cut and park it with what you learned. The one exception is input the project does not support, such as an unknown environment name that used to crash: keep the cut and name the difference in the report. A failing test means a reverted cut unless that test covered only the deleted code.
+After each cut, run the affected checks and compare them with the baseline. If behavior changed, revert the cut and park it with what you learned. A failing test means a reverted cut unless that test covered only the deleted code.
 
 Repeat steps 2 to 4 until a pass finds nothing new. Then run the full baseline again, including the build, and start the application if it runs.
 

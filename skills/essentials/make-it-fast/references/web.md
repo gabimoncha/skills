@@ -19,7 +19,7 @@ For each hot page, at mobile and desktop widths, signed in and signed out:
 | What blocks the main thread or the LCP element? | Chrome DevTools Performance panel. In a script, Playwright's `browser.startTracing()` writes a trace that panel opens (Chromium only). The Playwright trace viewer is for test debugging. |
 | How slow is an interaction? | The `web-vitals` library's attribution build while a script clicks and types. A page-load Lighthouse run cannot measure INP. Its Total Blocking Time is only a proxy. |
 | Which components render, and why? | React DevTools Profiler with "Record why each component rendered" on, or the React tracks in the Performance panel. Production React has profiling off. Use a profiling build, such as `next build --profile`, and take final numbers without it. |
-| What is in the bundle? | Next.js with Turbopack: `next analyze` (16.1 and later). Next.js with webpack: `@next/bundle-analyzer`. Vite, Rollup or Rolldown: `rollup-plugin-visualizer`. Any bundle with source maps: `source-map-explorer`. |
+| What is in the bundle? | Next.js with Turbopack: `next analyze` (16.4 and later) or `next experimental-analyze` (16.1 to 16.3). Next.js with webpack: `@next/bundle-analyzer`. Vite, Rollup or Rolldown: `rollup-plugin-visualizer`. Any bundle with source maps: `source-map-explorer`. |
 | Is the server slow? | High TTFB: load [api-backend.md](api-backend.md) too. |
 
 `why-did-you-render` is archived and expected to break with React Compiler. Use it only where the project already has it.

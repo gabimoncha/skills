@@ -1,7 +1,5 @@
 # APIs and backends
 
-Score each endpoint by p99 and p95.
-
 ## Contract lock
 
 Snapshot the status, key headers and body of every path. For each path also record the same request:
@@ -14,7 +12,7 @@ Key headers include content type, cache headers, cookies and pagination links.
 
 ## Load test
 
-Use `k6` with a fixed arrival rate, a production build and realistic data volumes. Use many different paths per endpoint. Report p50, p95, p99 and errors per endpoint, first each endpoint alone, then all of them together.
+Use `k6` with a fixed arrival rate and realistic data volumes. Use many different paths per endpoint. Report p50, p95, p99 and errors per endpoint, first each endpoint alone, then all of them together.
 
 - Use an arrival-rate executor such as `constant-arrival-rate`. Tools that wait for each response before the next request slow down with the server and hide the queue.
 - `dropped_iterations` above zero means k6 did not reach the rate. Add VUs or lower the rate, then run again.
