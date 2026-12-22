@@ -1,0 +1,37 @@
+import { expect, test } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = path => readFileSync(join(root, path), "utf8");
+const scan = pattern => {
+  const paths = [...new Bun.Glob(pattern).scanSync({ cwd: root })].sort();
+  if (!paths.length) throw new Error(`No files match ${pattern}`);
+  return paths;
+};
+const skills = scan("skills/*/*/SKILL.md").map(path => ({
+  dir: dirname(path),
+  meta: Bun.YAML.parse(read(path).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "") ?? {},
+}));
+
+test("every skill is named after its directory and has a description", () => {
+  const broken = skills.filter(({ dir, meta }) => meta.name !== basename(dir) || !meta.description?.trim());
+  expect(broken).toEqual([]);
+});
+
+test("the Marketplace Manifest lists exactly the skills without the internal marker", () => {
+  const listed = JSON.parse(read(".claude-plugin/marketplace.json")).plugins.flatMap(plugin => plugin.skills);
+  const unmarked = skills.filter(({ meta }) => meta.metadata?.internal !== true).map(({ dir }) => `./${dir}`);
+  expect(listed.sort()).toEqual(unmarked.sort());
+});
+
+test("relative links in skill instructions resolve", () => {
+  const files = [...scan("skills/*/*/*.md"), ...scan("skills/*/*/references/*.md")];
+  const broken = files.flatMap(path =>
+    [...read(path).replace(/^(```|~~~)[\s\S]*?^\1/gm, "").matchAll(/\]\(([^)\s]+)\)/g)]
+      .map(([, link]) => link.split("#")[0])
+      .filter(link => link && !/^[a-z]+:/i.test(link) && !existsSync(join(root, dirname(path), link)))
+      .map(link => `${path} -> ${link}`));
+  expect(broken).toEqual([]);
+});
