@@ -79,7 +79,7 @@ Choose fixes in this **order of attack**:
 4. **Do it once.** Cache it, keyed by everything that changes the answer, including the user.
 5. **Stop waiting.** Pools, warm-up, contention.
 
-Stop when the target is hit, when no item left in the trace is big enough to pass step 4, or when everything left needs the user's decision.
+Stop when the target is hit, when no item left in the trace can clear the 5% and noise-floor bar, or when everything left needs the user's decision.
 
 ### 7. Finish
 

@@ -7,7 +7,7 @@ metadata:
 
 # Assess a tool
 
-A question about what a tool does needs only an answer. An assessment proves the tool on a real problem in this application.
+A question about what a tool does needs only an answer.
 
 The assessment includes a draft PR where the user's and repository's rules allow one. Merging, deploying, paid plans and new accounts stay the user's call.
 
@@ -21,14 +21,14 @@ With several tools, drop any that cannot do the job and say why. The rest compet
 
 ## 2. Trust check
 
-This comes before anything from the tool is installed, imported or run. A maintainer counts as trusted only when the user says so. Stars, downloads and an existing dependency are not trust. For a trusted maintainer, confirm the exact package name, license, advisories and install scripts, then go to step 3.
+This comes before anything from the tool is installed, imported or run. A maintainer counts as trusted only when the user says so. Stars, downloads and an existing dependency are not trust. For a trusted maintainer, check only the exact package name, license, advisories and install scripts, with the same safe fetch and the same verdict.
 
 Read the **published artifact**, because it can differ from the repository. Fetch it into an empty temp folder in a way that runs none of its code:
 
 | Ecosystem | Fetch without running | Watch for |
 | --- | --- | --- |
 | npm | `npm pack <name>@<version> --ignore-scripts`, then extract | A git or folder spec runs `prepare`. Use the registry name. |
-| npm, whole tree | `npm install --package-lock-only --ignore-scripts <name>` in the temp folder | `hasInstallScript` in the lockfile marks packages with install scripts. `npm audit` works on it. |
+| npm, whole tree | `npm init -y`, then `npm install --package-lock-only --ignore-scripts <name>@<version>` | Without its own `package.json`, npm walks up and edits a parent project's. `hasInstallScript` in the lockfile marks packages with install scripts. `npm audit` works on it. |
 | PyPI | Download the wheel and sdist files from the package's PyPI page | `pip download` can run an sdist's build code. |
 | Others | Download the release archive | Build scripts such as `build.rs`, `extconf.rb` and Gradle plugins. |
 
@@ -58,7 +58,9 @@ If there is no such problem, that is the finding. Skip the proof of concept, gra
 
 ## 4. Build the proof of concept
 
-Solve that problem with the tool on a branch, replacing the old path for that one case so the diff shows the true cost. For a single tool, open the draft PR now. With several, give each its own local branch from the same commit, with the same problem and checks. Verify and grade all of them, then open one draft PR for the best one, unless the user wants a PR for each.
+Solve that problem with the tool on a branch, replacing the old path for that one case so the diff shows the true cost. With several tools, give each its own branch from the same commit, with the same problem and checks.
+
+Keep branches local until step 5 passes. Then open the draft PR. With several tools, grade them first and open one draft PR for the best, unless the user wants a PR for each.
 
 The user or their global rules may assign the work, such as one provider's subagents for the implementation and another's for the review. Follow that, and give the reviewer the diff and the problem without your opinion. Otherwise do it yourself.
 
