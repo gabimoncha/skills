@@ -16,8 +16,8 @@ const skills = scan("skills/*/*/SKILL.md").map(path => ({
   meta: Bun.YAML.parse(read(path).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "") ?? {},
 }));
 
-test("every skill is named after its directory and has a description", () => {
-  const broken = skills.filter(({ dir, meta }) => meta.name !== basename(dir) || !meta.description?.trim());
+test("every skill is named after its directory and its description starts with its trigger", () => {
+  const broken = skills.filter(({ dir, meta }) => meta.name !== basename(dir) || !/^Trigger this when \S/.test(meta.description ?? ""));
   expect(broken).toEqual([]);
 });
 

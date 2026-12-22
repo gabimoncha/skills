@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Start a project, add a missing layer such as auth or hosting, or migrate one or more layers to the user's stack.
+description: Trigger this when starting a project, adding a missing layer such as auth or hosting, or migrating one or more layers to the user's stack.
 metadata:
   internal: true
 ---

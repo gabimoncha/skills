@@ -1,6 +1,6 @@
 ---
 name: make-it-fast
-description: Make an API, web app, mobile app, SDK, CLI or job much faster without changing its results. Use for explicit speed, latency, startup or frame-rate goals, and for "a cracked engineering friend says there's a 10x speedup in here". A sudden slowdown with an unknown cause is a diagnosis instead.
+description: Trigger this when the user wants an API, web app, mobile app, SDK, CLI or job much faster without changing its results. Covers explicit speed, latency, startup or frame-rate goals, and "a cracked engineering friend says there's a 10x speedup in here". A sudden slowdown with an unknown cause is a diagnosis instead.
 metadata:
   internal: true
 ---

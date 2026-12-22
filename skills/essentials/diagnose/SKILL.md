@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Evidence-first diagnosis and optional fix loop for bugs, regressions, crashes, flaky tests, and performance problems. Use when the user asks to debug, diagnose, find the root cause, explain why something is broken, trace a failure across system boundaries, investigate intermittent behavior, fix a bug, resolve an issue, or iterate until it is verified fixed. Reproduce the exact symptom, build a tight red-capable signal, test falsifiable causes with targeted evidence, and make the smallest authorized fix. Do not use for straightforward feature implementation or an already-proven mechanical change.
+description: Trigger this when the user asks to debug, diagnose, find the root cause, explain why something is broken, trace a failure across system boundaries, investigate intermittent behavior, fix a bug, resolve an issue, or iterate until it is verified fixed. Evidence-first diagnosis and optional fix loop for bugs, regressions, crashes, flaky tests, and performance problems. Reproduce the exact symptom, build a tight red-capable signal, test falsifiable causes with targeted evidence, and make the smallest authorized fix. Do not use for straightforward feature implementation or an already-proven mechanical change.
 ---
 
 # Diagnose

@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: Trigger when the user says "catch up", "catch me up", "global catch-up", or "global round". Gets this thread back into flow by default, or runs a cross-workspace triage only when asked for a global catch-up/round.
+description: Trigger this when the user says "catch up", "catch me up", "global catch-up", or "global round". Gets this thread back into flow by default, or runs a cross-workspace triage only when asked for a global catch-up/round.
 metadata:
   internal: true
 ---

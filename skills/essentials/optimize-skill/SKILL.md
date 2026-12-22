@@ -1,6 +1,6 @@
 ---
 name: optimize-skill
-description: Improve a skill by testing workflow, script and instruction changes against a baseline.
+description: Trigger this when improving a skill by testing workflow, script and instruction changes against a baseline.
 disable-model-invocation: true
 ---
 

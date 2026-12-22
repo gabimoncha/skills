@@ -1,6 +1,6 @@
 ---
 name: prune
-description: Prune a codebase, or a named area of it, of everything not pulling its weight, without changing behavior. Use to delete dead code, unused dependencies, finished feature flags, duplicate helpers, redundant logic or low-value tests.
+description: Trigger this when the user wants a codebase, or a named area of it, pruned of everything not pulling its weight without changing behavior. Covers dead code, unused dependencies, finished feature flags, duplicate helpers, redundant logic and low-value tests.
 metadata:
   internal: true
 ---

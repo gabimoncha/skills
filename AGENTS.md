@@ -4,6 +4,8 @@ This is a single-context repo. `GLOSSARY.md` holds the domain language. Use its 
 
 ## Skill lifecycle
 
+Start every authored skill's `description` with `Trigger this when`, then name the cases that should load it.
+
 A new authored skill moves through two stages, in this order:
 
 1. **Internal Skill.** Create the skill at `skills/<collection>/<skill-name>/SKILL.md`. Give it `name` and `description` frontmatter, and add this marker to the frontmatter:

@@ -1,6 +1,6 @@
 ---
 name: assess-tool
-description: Assess whether this project should adopt a third-party tool, library or service, proven by a trust check and a proof of concept. Use for "let's assess X", "should we use X here", or X, Y and Z competing for the same job.
+description: Trigger this when the user asks whether this project should adopt a third-party tool, library or service, such as "let's assess X", "should we use X here", or X, Y and Z competing for the same job. Proves the answer with a trust check and a proof of concept.
 metadata:
   internal: true
 ---

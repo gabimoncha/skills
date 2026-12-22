@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Explain the current topic with a concise visual, interactive diff, tree or diagram.
+description: Trigger this when the current topic needs explaining with a concise visual, interactive diff, tree or diagram.
 disable-model-invocation: true
 metadata:
   internal: true
