@@ -1,6 +1,6 @@
 ---
 name: audit-website-copy
-description: Audit website copy through an independent critic council and final arbiter. Use for read-only website copy reviews.
+description: Trigger this when the user wants a read-only review of website copy. Audits it through an independent critic council and final arbiter.
 ---
 
 # Audit Website Copy

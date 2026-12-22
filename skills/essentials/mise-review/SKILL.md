@@ -1,6 +1,6 @@
 ---
 name: mise-review
-description: Plan a migration to mise, identify setup code mise could replace, or review an upgrade for version and configuration blockers.
+description: Trigger this when planning a migration to mise, identifying setup code mise could replace, or reviewing an upgrade for version and configuration blockers.
 metadata:
   internal: true
 ---

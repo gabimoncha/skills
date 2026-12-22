@@ -1,6 +1,6 @@
 ---
 name: t3-pr-review-webhook
-description: Set up T3 Code reviews for new and ready GitHub PRs, optionally filtered by author.
+description: Trigger this when setting up T3 Code reviews for new and ready GitHub PRs, optionally filtered by author.
 disable-model-invocation: true
 metadata:
   internal: true

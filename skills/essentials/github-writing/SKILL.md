@@ -1,6 +1,6 @@
 ---
 name: github-writing
-description: Apply repository templates, issue forms, disclosure and privacy checks when writing GitHub PRs, issues, comments, reviews or discussions for the user.
+description: Trigger this when writing GitHub PRs, issues, comments, reviews or discussions for the user. Applies repository templates, issue forms, disclosure and privacy checks.
 metadata:
   internal: true
 ---

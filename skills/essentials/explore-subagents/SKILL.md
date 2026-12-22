@@ -1,6 +1,6 @@
 ---
 name: explore-subagents
-description: Fan out read-only subagents and merge their file-and-line evidence. Use when a codebase question splits into independent parts that each need their own search.
+description: Trigger this when a codebase question splits into independent parts that each need their own search. Fan out read-only subagents and merge their file-and-line evidence.
 ---
 
 # Explore With Subagents

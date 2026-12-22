@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Draft or edit a GitHub pull request description with a before-and-after visual, UI evidence, risks and rollout steps.
+description: Trigger this when drafting or editing a GitHub pull request description. Adds a before-and-after visual, UI evidence, risks and rollout steps.
 metadata:
   internal: true
 ---

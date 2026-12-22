@@ -1,6 +1,6 @@
 ---
 name: council
-description: Use when the user mentions "council" or "delegates council". Compare independent answers to the same question and report consensus and differences.
+description: Trigger this when the user mentions "council" or "delegates council". Compare independent answers to the same question and report consensus and differences.
 ---
 
 # Council
