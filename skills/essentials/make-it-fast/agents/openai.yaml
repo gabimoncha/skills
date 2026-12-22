@@ -1,0 +1,7 @@
+interface:
+  display_name: "Make it fast"
+  short_description: "Find and prove large speedups without changing results"
+  default_prompt: "Use $make-it-fast to find the biggest speedup in this project, prove it with measurements and keep the results identical."
+
+policy:
+  allow_implicit_invocation: true

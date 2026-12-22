@@ -1,0 +1,7 @@
+interface:
+  display_name: "Prune"
+  short_description: "Delete unused code, dependencies, flags and tests"
+  default_prompt: "Use $prune to delete everything in this codebase that isn't pulling its weight without changing behavior, then show me the before and after."
+
+policy:
+  allow_implicit_invocation: true

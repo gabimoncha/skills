@@ -1,0 +1,7 @@
+interface:
+  display_name: "Assess tool"
+  short_description: "Test a third-party tool before adopting it"
+  default_prompt: "Use $assess-tool to check whether this tool is safe, try it on our hardest matching problem, grade it and recommend adopt, reject or revisit."
+
+policy:
+  allow_implicit_invocation: true
