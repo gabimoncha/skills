@@ -19,9 +19,9 @@ This compares committed changes since the merge base, lists up to 20 paths and f
 
 ## Sections
 
-Use the repository's template and instructions. Check the default branch if different from the base. For a repository with none, use [the default template](assets/pull_request_template.md). Read its prompts either way: they say what each section holds. Keep the template's order, remove unused optional sections and replace every prompt.
+Use the repository's applicable template and instructions. Check the default branch if different from the base. For a repository with none, use [the default template](assets/pull_request_template.md). Always read the default template's prompts: they say when a PR needs a user story, recording, risk or rollout step. Fit what applies into the repository's own sections. Keep the chosen template's order, remove unused optional sections and replace every prompt.
 
-Show one before-and-after visual with plain labels. For waits on users, services, devices or timers, use a Mermaid state diagram with the failures, timeouts, cancellation and retries. Otherwise choose the smallest [view](references/visuals.md). For UI changes, crop the screenshots and explain a missing before.
+Show one before-and-after visual with plain labels. For waits on users, services, devices or timers, use a Mermaid state diagram with any failures, timeouts, cancellation and retries. Otherwise choose the smallest [view](references/visuals.md). For UI changes, crop the screenshots and explain a missing before.
 
 ## Screenshots and recordings
 
@@ -41,4 +41,4 @@ It prints one URL per file, in order. Put screenshots side by side in the body, 
 
 An upload is publishing, so it needs the same permission as the PR. Keep these files out of commits.
 
-Only if `gh attach` is missing or fails, leave the images out of the body. In your reply give the user the local file paths to drag into the PR, and say why the upload failed.
+Only if `gh attach` is missing or fails, leave these files out of the body. In your reply give the user the local file paths to drag into the PR, and say why the upload failed.

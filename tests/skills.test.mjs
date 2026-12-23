@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,9 +24,9 @@ test("every skill is named after its directory and its description starts with i
 
 test("no Repository Skill shares a name with an authored skill", () => {
   const authored = new Set(skills.map(({ meta }) => meta.name));
-  const clashes = load(".agents/skills/*/SKILL.md")
-    .filter(({ dir, meta }) => authored.has(meta.name) || authored.has(basename(dir)));
-  expect(clashes.map(({ dir }) => dir)).toEqual([]);
+  const names = load(".agents/skills/*/SKILL.md").flatMap(({ dir, meta }) => [basename(dir), meta.name]);
+  const links = readdirSync(join(root, ".claude/skills"));
+  expect([...names, ...links].filter(name => authored.has(name))).toEqual([]);
 });
 
 test("the Marketplace Manifest lists exactly the skills without the internal marker, each under its Collection", () => {

@@ -114,7 +114,8 @@ test("GitHub attachment URLs pass while other device IDs are still flagged", () 
       expect(JSON.parse(result.stdout).findings).toEqual([{ line: 6, reason: "possible device ID" }]);
     }
   }
-  for (const other of [`https://example.org/user-attachments/assets/${id}`, `${url}?device=${id}`]) {
+  for (const other of [`https://example.org/user-attachments/assets/${id}`, `${url}?device=${id}`,
+    `https://example.org/?u=${url}`, `${url}/more`, '<img src="<url>" alt="Home page">', '<img alt="<what it shows>">']) {
     expect(run(["check", "post"], other).status).toBe(1);
   }
 });
