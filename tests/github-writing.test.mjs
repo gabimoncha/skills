@@ -105,7 +105,7 @@ test("GitHub attachment URLs pass while other device IDs are still flagged", () 
   const url = "https://github.com/user-attachments/assets/" + id;
   const cell = `<img src="${url}" alt="Home page" width="400">`;
   const body = "## Why\nFewer retries\n## What changes\nStop after success\n## Before and after\n";
-  const lines = [url, `![after.png](${url})`, `| ${cell} | ${cell} |`];
+  const lines = [url, `![after.png](${url})`, `| ${cell} | ${cell} |`, `<${url}>`, `See ${url}.`, `Is this ${url}?`];
   for (const line of lines) {
     expect(run(["check", "pr"], body + line)).toMatchObject({ status: 0, stderr: "" });
     for (const leak of [`${line} on ${id}`, `${id} ${line}`]) {
@@ -115,7 +115,8 @@ test("GitHub attachment URLs pass while other device IDs are still flagged", () 
     }
   }
   for (const other of [`https://example.org/user-attachments/assets/${id}`, `${url}?device=${id}`,
-    `https://example.org/?u=${url}`, `${url}/more`, '<img src="<url>" alt="Home page">', '<img alt="<what it shows>">']) {
+    `https://example.org/?u=${url}`, `${url}/more`, `${url}.png`,
+    '<img src="<url>" alt="Home page">', '<img alt="<what it shows>">', "![After](<url>)"]) {
     expect(run(["check", "post"], other).status).toBe(1);
   }
 });

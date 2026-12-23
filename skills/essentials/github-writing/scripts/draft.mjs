@@ -82,9 +82,9 @@ const patterns = [
   ["local path", /(?:^|[\s("'=<\x60])(?:file:\/\/|~\/|\/(?:Users|home|private|tmp|var\/folders)\/|[a-z]:[\\/]Users[\\/])/i],
   ["email", /[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/i],
   // A GitHub attachment URL ends in an ID of the same shape. Skip only that whole URL.
-  ["possible device ID", /\b(?!(?<=(?:^|[\s("'<\x60|])https:\/\/github\.com\/user-attachments\/assets\/)[0-9a-f-]{36}(?![\w\/?#&=%-]))[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/i],
+  ["possible device ID", /\b(?!(?<=(?:^|[\s("'<\x60|])https:\/\/github\.com\/user-attachments\/assets\/)[0-9a-f-]{36}(?=[.,;:!?]?(?:$|[\s)"'<>\x60|\]])))[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/i],
   ["credential-like text", /\b(?:gh[pousr]_|github_pat_)[a-z0-9_]{12,}|\b(?:authorization|api[_-]?key|token|password)\s*[:=]\s*\S/i],
-  ["unfinished prompt", /<(?:harness|model|login|One (?:or|short|diagram)|Up to five|UI changes only|Only when a revert|Manual steps in order)\b|"<(?:url|what it shows)>"/i],
+  ["unfinished prompt", /<(?:harness|model|login|One (?:or|short|diagram)|Up to five|UI changes only|Only when a revert|Manual steps in order)\b|["']<url>["']|\]\(<url>\)|<what it shows>/i],
 ];
 
 function check(kind, args) {
