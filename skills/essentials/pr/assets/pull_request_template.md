@@ -18,7 +18,7 @@ happened before, and what happens now.>
 ### Technical notes
 
 <Up to five bullets for reviewers: code names, internal terms, and edge
-cases.>
+cases. Delete if redundant.>
 
 ## Before and after
 

@@ -99,3 +99,24 @@ test("post checks report locations and categories without echoing private text",
   expect(run(["check", "post"], "Device 00000000-0000-0000-0000-000000000000").status).toBe(1);
   expect(run(["check", "post"], "  ").status).toBe(1);
 });
+
+test("GitHub attachment URLs pass while other device IDs are still flagged", () => {
+  const id = "00000000-0000-0000-0000-000000000000";
+  const url = "https://github.com/user-attachments/assets/" + id;
+  const cell = `<img src="${url}" alt="Home page" width="400">`;
+  const body = "## Why\nFewer retries\n## What changes\nStop after success\n## Before and after\n";
+  const lines = [url, `![after.png](${url})`, `| ${cell} | ${cell} |`, `<${url}>`, `See ${url}.`, `Is this ${url}?`];
+  for (const line of lines) {
+    expect(run(["check", "pr"], body + line)).toMatchObject({ status: 0, stderr: "" });
+    for (const leak of [`${line} on ${id}`, `${id} ${line}`]) {
+      const result = run(["check", "pr"], body + leak);
+      expect(result.status).toBe(1);
+      expect(JSON.parse(result.stdout).findings).toEqual([{ line: 6, reason: "possible device ID" }]);
+    }
+  }
+  for (const other of [`https://example.org/user-attachments/assets/${id}`, `${url}?device=${id}`,
+    `https://example.org/?u=${url}`, `${url}/more`, `${url}.png`,
+    '<img src="<url>" alt="Home page">', '<img alt="<what it shows>">', "![After](<url>)"]) {
+    expect(run(["check", "post"], other).status).toBe(1);
+  }
+});

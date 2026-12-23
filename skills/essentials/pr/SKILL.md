@@ -1,11 +1,13 @@
 ---
 name: pr
-description: Trigger this when drafting or editing a GitHub pull request description. Adds a before-and-after visual, UI evidence, risks and rollout steps.
+description: Trigger this when drafting or editing a GitHub pull request description. Adds a before-and-after visual, uploaded UI screenshots, risks and rollout steps.
 metadata:
   internal: true
 ---
 
 # Pull request body
+
+This skill owns what the body contains. Load `github-writing` before you write: it owns how the text reads and the check before publishing. Without it, name who does what in every sentence, even past a prompt's length limit, remove private details, and publish only with the user's permission.
 
 From the repository root, set `summary` to this skill's absolute `scripts/summary.mjs` path. Use Node or Bun with verified local refs.
 
@@ -15,18 +17,28 @@ node "$summary" "$base" HEAD
 
 This compares committed changes since the merge base, lists up to 20 paths and finds PR templates on the base. Check omitted paths and read relevant changes before claiming behavior. For an empty comparison verify the refs. Without local history use the host's PR diff.
 
-Follow the repository's selected template and instructions. Check the default branch if different from the base. Read just the applicable template. For a repository with none, use [the default template](assets/pull_request_template.md). Copy that asset when setting up a new project.
+## Sections
 
-## Write for a reviewer new to the code
+Use the repository's applicable template and instructions. Check the default branch if different from the base. For a repository with none, use [the default template](assets/pull_request_template.md). Always read the default template's prompts: they say when a PR needs a user story, recording, risk or rollout step. Fit what applies into the repository's own sections. Keep the chosen template's order, remove unused optional sections and replace every prompt.
 
-Skip the preamble. Use product language and the repository glossary. Keep the template's order, remove unused optional sections and replace every prompt.
+Show one before-and-after visual with plain labels. For waits on users, services, devices or timers, use a Mermaid state diagram with any failures, timeouts, cancellation and retries. Otherwise choose the smallest [view](references/visuals.md). For UI changes, crop the screenshots and explain a missing before.
 
-- **Why** — explain the problem or goal in one or two sentences. Link the issue when available.
-- **What changes** — tell each story in two or three sentences. What does the user do, what happened before and what happens now?
-- Show one before-and-after visual with plain labels. For waits on users, services, devices or timers, use a Mermaid state diagram with failures, timeouts, cancellation and retries where relevant. Otherwise choose the smallest [view](references/visuals.md).
-- **Technical notes** — put code names and edge cases here under a heading, up to five bullets. Drop it when redundant.
-- **Before and after** — for UI changes, show cropped screenshots side by side. Explain a missing before capture. Include a short recording for flows or animations.
-- **Risk** — only for irreversible changes or ones touching auth, data, secrets or production. Say what can break and for whom.
-- **After merge** — list manual steps in order, if any.
+## Screenshots and recordings
 
-Use `github-writing` when available for final checks. Otherwise verify template order, evidence and privacy manually. Drafting grants no permission to publish.
+Upload them with `gh attach`. A private repository is no reason to skip: it works there too, without a commit.
+
+```sh
+gh attach before.png after.png -R <owner>/<repo>
+```
+
+It prints one URL per file, in order. Put screenshots side by side in the body, and a recording's URL on its own line:
+
+```markdown
+| Before | After |
+| --- | --- |
+| <img src="<url>" alt="<what it shows>" width="400"> | <img src="<url>" alt="<what it shows>" width="400"> |
+```
+
+An upload is publishing, so it needs the same permission as the PR. Keep these files out of commits.
+
+Only if `gh attach` is missing or fails, leave these files out of the body. In your reply give the user the local file paths to drag into the PR, and say why the upload failed.

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,14 +11,22 @@ const scan = pattern => {
   return paths;
 };
 const withoutCode = markdown => markdown.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, "").replace(/`[^`\n]+`/g, "");
-const skills = scan("skills/*/*/SKILL.md").map(path => ({
+const load = pattern => scan(pattern).map(path => ({
   dir: dirname(path),
   meta: Bun.YAML.parse(read(path).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "") ?? {},
 }));
+const skills = load("skills/*/*/SKILL.md");
 
 test("every skill is named after its directory and its description starts with its trigger", () => {
   const broken = skills.filter(({ dir, meta }) => meta.name !== basename(dir) || !/^Trigger this when \S/.test(meta.description ?? ""));
   expect(broken).toEqual([]);
+});
+
+test("no Repository Skill shares a name with an authored skill", () => {
+  const authored = new Set(skills.map(({ meta }) => meta.name));
+  const names = load(".agents/skills/*/SKILL.md").flatMap(({ dir, meta }) => [basename(dir), meta.name]);
+  const links = readdirSync(join(root, ".claude/skills"));
+  expect([...names, ...links].filter(name => authored.has(name))).toEqual([]);
 });
 
 test("the Marketplace Manifest lists exactly the skills without the internal marker, each under its Collection", () => {
