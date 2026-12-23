@@ -11,14 +11,22 @@ const scan = pattern => {
   return paths;
 };
 const withoutCode = markdown => markdown.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, "").replace(/`[^`\n]+`/g, "");
-const skills = scan("skills/*/*/SKILL.md").map(path => ({
+const load = pattern => scan(pattern).map(path => ({
   dir: dirname(path),
   meta: Bun.YAML.parse(read(path).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "") ?? {},
 }));
+const skills = load("skills/*/*/SKILL.md");
 
 test("every skill is named after its directory and its description starts with its trigger", () => {
   const broken = skills.filter(({ dir, meta }) => meta.name !== basename(dir) || !/^Trigger this when \S/.test(meta.description ?? ""));
   expect(broken).toEqual([]);
+});
+
+test("no Repository Skill shares a name with an authored skill", () => {
+  const authored = new Set(skills.map(({ meta }) => meta.name));
+  const clashes = load(".agents/skills/*/SKILL.md")
+    .filter(({ dir, meta }) => authored.has(meta.name) || authored.has(basename(dir)));
+  expect(clashes.map(({ dir }) => dir)).toEqual([]);
 });
 
 test("the Marketplace Manifest lists exactly the skills without the internal marker, each under its Collection", () => {
